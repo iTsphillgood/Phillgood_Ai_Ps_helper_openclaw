@@ -60,6 +60,7 @@ export function renderChatControls(state: AppViewState) {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
     >
       <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
       <path d="M21 3v5h-5"></path>
@@ -75,6 +76,7 @@ export function renderChatControls(state: AppViewState) {
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"
+      aria-hidden="true"
     >
       <path d="M4 7V4h3"></path>
       <path d="M20 7V4h-3"></path>
@@ -126,6 +128,7 @@ export function renderChatControls(state: AppViewState) {
           void refreshChat(state as unknown as Parameters<typeof refreshChat>[0]);
         }}
         title="Refresh chat data"
+        aria-label="Refresh chat data"
       >
         ${refreshIcon}
       </button>
@@ -146,8 +149,9 @@ export function renderChatControls(state: AppViewState) {
             ? "Disabled during onboarding"
             : "Toggle assistant thinking/working output"
         }
+        aria-label="Toggle assistant thinking"
       >
-        ${icons.brain}
+        <span aria-hidden="true" style="display: flex;">${icons.brain}</span>
       </button>
       <button
         class="btn btn--sm btn--icon ${focusActive ? "active" : ""}"
@@ -165,6 +169,7 @@ export function renderChatControls(state: AppViewState) {
             ? "Disabled during onboarding"
             : "Toggle focus mode (hide sidebar + page header)"
         }
+        aria-label="Toggle focus mode"
       >
         ${focusIcon}
       </button>
