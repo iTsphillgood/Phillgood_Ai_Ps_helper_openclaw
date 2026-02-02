@@ -41,8 +41,11 @@ const allowedAttrs = ["class", "href", "rel", "target", "title", "start"];
 let hooksInstalled = false;
 const MARKDOWN_CHAR_LIMIT = 140_000;
 const MARKDOWN_PARSE_LIMIT = 40_000;
-const MARKDOWN_CACHE_LIMIT = 200;
-const MARKDOWN_CACHE_MAX_CHARS = 50_000;
+// Increased from 200 to 1000 to cover CHAT_HISTORY_RENDER_LIMIT (200) + tool output + reasoning blocks
+// to prevent cache thrashing during frequent re-renders (e.g. streaming).
+const MARKDOWN_CACHE_LIMIT = 1000;
+// Increased from 50k to 100k to allow caching of slightly larger responses.
+const MARKDOWN_CACHE_MAX_CHARS = 100_000;
 const markdownCache = new Map<string, string>();
 
 function getCachedMarkdown(key: string): string | null {
