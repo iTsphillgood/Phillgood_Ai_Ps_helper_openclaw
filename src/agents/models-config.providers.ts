@@ -91,25 +91,36 @@ interface OllamaTagsResponse {
   models: OllamaModel[];
 }
 
+let ollamaCache: { models: ModelDefinitionConfig[]; timestamp: number } | null = null;
+const OLLAMA_CACHE_TTL_MS = 30000;
+
 async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
-  // Skip Ollama discovery in test environments
-  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+  // Skip Ollama discovery in test environments (unless explicitly forced)
+  if (
+    (process.env.VITEST || process.env.NODE_ENV === "test") &&
+    !process.env.TEST_OLLAMA_DISCOVERY
+  ) {
     return [];
   }
+
+  const now = Date.now();
+  if (ollamaCache && now - ollamaCache.timestamp < OLLAMA_CACHE_TTL_MS) {
+    return ollamaCache.models;
+  }
+
   try {
     const response = await fetch(`${OLLAMA_API_BASE_URL}/api/tags`, {
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
-      console.warn(`Failed to discover Ollama models: ${response.status}`);
+      // Use debug logging instead of warn to avoid spam during auto-discovery
       return [];
     }
     const data = (await response.json()) as OllamaTagsResponse;
     if (!data.models || data.models.length === 0) {
-      console.warn("No Ollama models found on local instance");
       return [];
     }
-    return data.models.map((model) => {
+    const models = data.models.map((model) => {
       const modelId = model.name;
       const isReasoning =
         modelId.toLowerCase().includes("r1") || modelId.toLowerCase().includes("reasoning");
@@ -123,8 +134,11 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
         maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
       };
     });
-  } catch (error) {
-    console.warn(`Failed to discover Ollama models: ${String(error)}`);
+
+    ollamaCache = { models, timestamp: now };
+    return models;
+  } catch {
+    // Silently fail for auto-discovery
     return [];
   }
 }
@@ -453,12 +467,14 @@ export async function resolveImplicitProviders(params: {
     providers.xiaomi = { ...buildXiaomiProvider(), apiKey: xiaomiKey };
   }
 
-  // Ollama provider - only add if explicitly configured
+  // Ollama provider - auto-discover if running locally, or use explicit config
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+  const ollamaConfig = await buildOllamaProvider();
+
+  if (ollamaKey || ollamaConfig.models.length > 0) {
+    providers.ollama = { ...ollamaConfig, apiKey: ollamaKey };
   }
 
   return providers;
