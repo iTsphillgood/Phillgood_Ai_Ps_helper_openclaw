@@ -93,7 +93,10 @@ interface OllamaTagsResponse {
 
 async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
   // Skip Ollama discovery in test environments
-  if (process.env.VITEST || process.env.NODE_ENV === "test") {
+  if (
+    !process.env.FORCE_OLLAMA_DISCOVERY &&
+    (process.env.VITEST || process.env.NODE_ENV === "test")
+  ) {
     return [];
   }
   try {
@@ -457,8 +460,15 @@ export async function resolveImplicitProviders(params: {
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+
+  const ollamaModels = await discoverOllamaModels();
+  if (ollamaKey || ollamaModels.length > 0) {
+    providers.ollama = {
+      baseUrl: OLLAMA_BASE_URL,
+      api: "openai-completions",
+      models: ollamaModels,
+      apiKey: ollamaKey,
+    };
   }
 
   return providers;
