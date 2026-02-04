@@ -109,6 +109,7 @@
 
 ## Security & Configuration Tips
 
+- **Local Execution & Cost Saving:** To minimize costs and run autonomously, ensure Ollama is installed and models are pulled (e.g., `ollama pull llama3`). OpenClaw automatically enables the Ollama provider when local models are discovered. Use `openclaw config set gateway.mode=local` to enforce local execution.
 - Web provider stores creds at `~/.openclaw/credentials/`; rerun `openclaw login` if logged out.
 - Pi sessions live under `~/.openclaw/sessions/` by default; the base directory is not configurable.
 - Environment variables: see `~/.profile`.
