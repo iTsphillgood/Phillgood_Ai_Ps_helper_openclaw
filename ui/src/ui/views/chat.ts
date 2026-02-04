@@ -172,6 +172,20 @@ function renderAttachmentPreview(props: ChatProps) {
   `;
 }
 
+function renderEmptyState() {
+  return html`
+    <div class="chat-empty-state">
+      <div class="chat-empty-state__icon">
+        ${icons.messageSquare}
+      </div>
+      <div class="chat-empty-state__text">Start a new conversation</div>
+      <div class="chat-empty-state__sub">
+        Ask a question, request a task, or paste an image to get started.
+      </div>
+    </div>
+  `;
+}
+
 export function renderChat(props: ChatProps) {
   const canCompose = props.connected;
   const isBusy = props.sending || props.stream !== null;
@@ -193,6 +207,9 @@ export function renderChat(props: ChatProps) {
 
   const splitRatio = props.splitRatio ?? 0.6;
   const sidebarOpen = Boolean(props.sidebarOpen && props.onCloseSidebar);
+  const items = buildChatItems(props);
+  const isEmpty = !props.loading && items.length === 0;
+
   const thread = html`
     <div
       class="chat-thread"
@@ -207,8 +224,9 @@ export function renderChat(props: ChatProps) {
             `
           : nothing
       }
+      ${isEmpty ? renderEmptyState() : nothing}
       ${repeat(
-        buildChatItems(props),
+        items,
         (item) => item.key,
         (item) => {
           if (item.kind === "reading-indicator") {

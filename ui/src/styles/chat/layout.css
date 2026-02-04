@@ -402,3 +402,41 @@
     min-width: 120px;
   }
 }
+
+/* Empty state */
+.chat-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--muted);
+  text-align: center;
+  padding: 20px;
+  animation: fade-in 0.3s var(--ease-out);
+}
+
+.chat-empty-state__icon {
+  color: var(--border-strong);
+  margin-bottom: 16px;
+}
+
+.chat-empty-state__icon svg {
+  width: 48px;
+  height: 48px;
+  stroke-width: 1px;
+}
+
+.chat-empty-state__text {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.chat-empty-state__sub {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 300px;
+  line-height: 1.5;
+}

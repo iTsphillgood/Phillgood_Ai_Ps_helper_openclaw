@@ -125,6 +125,7 @@ export function renderChatControls(state: AppViewState) {
           state.resetToolStream();
           void refreshChat(state as unknown as Parameters<typeof refreshChat>[0]);
         }}
+        aria-label="Refresh chat data"
         title="Refresh chat data"
       >
         ${refreshIcon}
