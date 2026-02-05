@@ -76,6 +76,9 @@ const OLLAMA_DEFAULT_COST = {
   cacheWrite: 0,
 };
 
+const OLLAMA_CACHE_TTL = 30 * 1000;
+let ollamaCache: { timestamp: number; models: ModelDefinitionConfig[] } | null = null;
+
 interface OllamaModel {
   name: string;
   modified_at: string;
@@ -96,6 +99,11 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
     return [];
   }
+
+  if (ollamaCache && Date.now() - ollamaCache.timestamp < OLLAMA_CACHE_TTL) {
+    return ollamaCache.models;
+  }
+
   try {
     const response = await fetch(`${OLLAMA_API_BASE_URL}/api/tags`, {
       signal: AbortSignal.timeout(5000),
@@ -109,7 +117,7 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
       console.warn("No Ollama models found on local instance");
       return [];
     }
-    return data.models.map((model) => {
+    const models = data.models.map((model) => {
       const modelId = model.name;
       const isReasoning =
         modelId.toLowerCase().includes("r1") || modelId.toLowerCase().includes("reasoning");
@@ -123,6 +131,8 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
         maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
       };
     });
+    ollamaCache = { timestamp: Date.now(), models };
+    return models;
   } catch (error) {
     console.warn(`Failed to discover Ollama models: ${String(error)}`);
     return [];
