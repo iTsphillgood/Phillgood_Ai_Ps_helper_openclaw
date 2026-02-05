@@ -67,6 +67,10 @@ const QWEN_PORTAL_DEFAULT_COST = {
 
 const OLLAMA_BASE_URL = "http://127.0.0.1:11434/v1";
 const OLLAMA_API_BASE_URL = "http://127.0.0.1:11434";
+// Used for local Ollama instances which typically don't require auth.
+// However, the downstream ModelRegistry component requires a non-empty string for apiKey if models are present.
+// This dummy key satisfies that validation without exposing any real secret.
+const OLLAMA_LOCAL_DUMMY_KEY = "ollama";
 const OLLAMA_DEFAULT_CONTEXT_WINDOW = 128000;
 const OLLAMA_DEFAULT_MAX_TOKENS = 8192;
 const OLLAMA_DEFAULT_COST = {
@@ -457,8 +461,17 @@ export async function resolveImplicitProviders(params: {
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+
+  // Always attempt to discover local Ollama models.
+  // This allows the app to work out-of-the-box locally without manual configuration.
+  const ollamaProvider = await buildOllamaProvider();
+  const hasOllamaModels = ollamaProvider.models && ollamaProvider.models.length > 0;
+
+  if (ollamaKey || hasOllamaModels) {
+    // If models are found but no key is provided, use a dummy key to satisfy validation.
+    // Local Ollama typically doesn't require auth, but pi-ai's ModelRegistry needs a non-empty key.
+    const effectiveKey = ollamaKey || OLLAMA_LOCAL_DUMMY_KEY;
+    providers.ollama = { ...ollamaProvider, apiKey: effectiveKey };
   }
 
   return providers;
