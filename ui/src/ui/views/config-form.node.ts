@@ -10,6 +10,10 @@ import {
   type JsonSchema,
 } from "./config-form.shared";
 
+function getDomId(path: Array<string | number>): string {
+  return "cfg-" + path.map((segment) => String(segment).replace(/[^a-zA-Z0-9]/g, "-")).join("-");
+}
+
 const META_KEYS = new Set(["title", "description", "default", "nullable"]);
 
 function isAnySchema(schema: JsonSchema): boolean {
@@ -300,13 +304,15 @@ function renderTextInput(params: {
     hint?.placeholder ??
     (isSensitive ? "••••" : schema.default !== undefined ? `Default: ${schema.default}` : "");
   const displayValue = value ?? "";
+  const domId = getDomId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${domId}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <div class="cfg-input-wrap">
         <input
+          id=${domId}
           type=${isSensitive ? "password" : inputType}
           class="cfg-input"
           placeholder=${placeholder}
@@ -365,10 +371,11 @@ function renderNumberInput(params: {
   const help = hint?.help ?? schema.description;
   const displayValue = value ?? schema.default ?? "";
   const numValue = typeof displayValue === "number" ? displayValue : 0;
+  const domId = getDomId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${domId}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <div class="cfg-number">
         <button
@@ -378,6 +385,7 @@ function renderNumberInput(params: {
           @click=${() => onPatch(path, numValue - 1)}
         >−</button>
         <input
+          id=${domId}
           type="number"
           class="cfg-number__input"
           .value=${displayValue == null ? "" : String(displayValue)}
@@ -419,12 +427,14 @@ function renderSelect(params: {
     (opt) => opt === resolvedValue || String(opt) === String(resolvedValue),
   );
   const unset = "__unset__";
+  const domId = getDomId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${domId}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <select
+        id=${domId}
         class="cfg-select"
         ?disabled=${disabled}
         .value=${currentIndex >= 0 ? String(currentIndex) : unset}
