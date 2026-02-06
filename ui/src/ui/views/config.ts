@@ -445,7 +445,7 @@ export function renderConfig(props: ConfigProps) {
 
         <!-- Search -->
         <div class="config-search">
-          <svg class="config-search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="config-search__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="11" cy="11" r="8"></circle>
             <path d="M21 21l-4.35-4.35"></path>
           </svg>
@@ -461,6 +461,7 @@ export function renderConfig(props: ConfigProps) {
               ? html`
             <button
               class="config-search__clear"
+              aria-label="Clear search"
               @click=${() => props.onSearchChange("")}
             >×</button>
           `
@@ -474,7 +475,7 @@ export function renderConfig(props: ConfigProps) {
             class="config-nav__item ${props.activeSection === null ? "active" : ""}"
             @click=${() => props.onSectionChange(null)}
           >
-            <span class="config-nav__icon">${sidebarIcons.all}</span>
+            <span class="config-nav__icon" aria-hidden="true">${sidebarIcons.all}</span>
             <span class="config-nav__label">All Settings</span>
           </button>
           ${allSections.map(
@@ -483,7 +484,7 @@ export function renderConfig(props: ConfigProps) {
               class="config-nav__item ${props.activeSection === section.key ? "active" : ""}"
               @click=${() => props.onSectionChange(section.key)}
             >
-              <span class="config-nav__icon">${getSectionIcon(section.key)}</span>
+              <span class="config-nav__icon" aria-hidden="true">${getSectionIcon(section.key)}</span>
               <span class="config-nav__label">${section.label}</span>
             </button>
           `,
