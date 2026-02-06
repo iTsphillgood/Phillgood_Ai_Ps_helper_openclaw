@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { injectControlUiConfig, safeJsonStringify } from "./control-ui.js";
 import {
   buildControlUiAvatarUrl,
   normalizeControlUiBasePath,
@@ -88,5 +89,42 @@ describe("resolveAssistantAvatarUrl", () => {
         basePath: "/ui",
       }),
     ).toBe("PS");
+  });
+});
+
+describe("safeJsonStringify", () => {
+  it("escapes HTML characters", () => {
+    // Note: backslashes in expect string are for JS string escaping.
+    // The actual output string should contain literal \u003c etc.
+    // JSON.stringify("</script>") -> "</script>"
+    // safe -> "\u003c\u002fscript\u003e"
+    expect(safeJsonStringify("</script>")).toBe('"\\u003c\\u002fscript\\u003e"');
+    expect(safeJsonStringify("< > /")).toBe('"\\u003c \\u003e \\u002f"');
+  });
+
+  it("escapes line separators", () => {
+    expect(safeJsonStringify("\u2028")).toBe('"\\u2028"');
+    expect(safeJsonStringify("\u2029")).toBe('"\\u2029"');
+  });
+
+  it("handles objects", () => {
+    expect(safeJsonStringify({ a: "<" })).toBe('{"a":"\\u003c"}');
+  });
+});
+
+describe("injectControlUiConfig", () => {
+  it("injects config safely", () => {
+    const html = "<html><head></head><body></body></html>";
+    const opts = {
+      basePath: "/ui",
+      assistantName: "</script><script>alert(1)</script>",
+    };
+    const result = injectControlUiConfig(html, opts);
+    // The injected script block should contain the escaped string
+    expect(result).toContain(
+      'window.__OPENCLAW_ASSISTANT_NAME__="\\u003c\\u002fscript\\u003e\\u003cscript\\u003ealert(1)\\u003c\\u002fscript\\u003e"',
+    );
+    // It should NOT contain the raw closing script tag which would break out of the script block
+    expect(result).not.toContain('window.__OPENCLAW_ASSISTANT_NAME__="</script>');
   });
 });
