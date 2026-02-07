@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  applyConfigSchema,
   applyConfigSnapshot,
   applyConfig,
   runUpdate,
@@ -94,6 +95,25 @@ describe("applyConfigSnapshot", () => {
     // Original values should be preserved when dirty
     expect(state.configRawOriginal).toBe('{ "original": true }');
     expect(state.configFormOriginal).toEqual({ original: true });
+  });
+});
+
+describe("applyConfigSchema", () => {
+  it("injects gateway.mode hint", () => {
+    const state = createState();
+    applyConfigSchema(state, {
+      schema: {},
+      uiHints: {
+        "gateway.mode": { label: "Mode" },
+      },
+      version: "1.0",
+      generatedAt: "2023-01-01",
+    });
+
+    expect(state.configUiHints["gateway.mode"]).toEqual({
+      label: "Mode",
+      help: "Set to 'local' for cost-effective local execution with Ollama.",
+    });
   });
 });
 
