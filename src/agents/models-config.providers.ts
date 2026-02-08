@@ -396,6 +396,7 @@ async function buildOllamaProvider(): Promise<ProviderConfig> {
 
 export async function resolveImplicitProviders(params: {
   agentDir: string;
+  config?: OpenClawConfig;
 }): Promise<ModelsConfig["providers"]> {
   const providers: Record<string, ProviderConfig> = {};
   const authStore = ensureAuthProfileStore(params.agentDir, {
@@ -459,6 +460,14 @@ export async function resolveImplicitProviders(params: {
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
   if (ollamaKey) {
     providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+  } else if (params.config?.gateway?.mode === "local") {
+    // In local mode, try to auto-discover Ollama models even without explicit config/auth.
+    // If found, we use a dummy API key since local Ollama usually doesn't need one,
+    // but the model registry requires a non-empty key.
+    const ollamaProvider = await buildOllamaProvider();
+    if (ollamaProvider.models && ollamaProvider.models.length > 0) {
+      providers.ollama = { ...ollamaProvider, apiKey: "ollama" };
+    }
   }
 
   return providers;
