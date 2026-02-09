@@ -467,3 +467,17 @@ export function applyCompactionDefaults(cfg: OpenClawConfig): OpenClawConfig {
 export function resetSessionDefaultsWarningForTests() {
   defaultWarnState = { warned: false };
 }
+
+export function applyGatewayDefaults(cfg: OpenClawConfig): OpenClawConfig {
+  const gateway = cfg.gateway;
+  if (gateway?.mode) {
+    return cfg;
+  }
+  return {
+    ...cfg,
+    gateway: {
+      ...gateway,
+      mode: "local",
+    },
+  };
+}
