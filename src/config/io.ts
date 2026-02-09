@@ -21,6 +21,7 @@ import {
   applyModelDefaults,
   applySessionDefaults,
   applyTalkApiKey,
+  applyGatewayDefaults,
 } from "./defaults.js";
 import { MissingEnvVarError, resolveConfigEnvVars } from "./env-substitution.js";
 import { collectConfigEnvVars } from "./env-vars.js";
@@ -277,7 +278,9 @@ export function createConfigIO(overrides: ConfigIoDeps = {}) {
         applyCompactionDefaults(
           applyContextPruningDefaults(
             applyAgentDefaults(
-              applySessionDefaults(applyLoggingDefaults(applyMessageDefaults(validated.config))),
+              applySessionDefaults(
+                applyLoggingDefaults(applyMessageDefaults(applyGatewayDefaults(validated.config))),
+              ),
             ),
           ),
         ),
@@ -328,7 +331,9 @@ export function createConfigIO(overrides: ConfigIoDeps = {}) {
         applyModelDefaults(
           applyCompactionDefaults(
             applyContextPruningDefaults(
-              applyAgentDefaults(applySessionDefaults(applyMessageDefaults({}))),
+              applyAgentDefaults(
+                applySessionDefaults(applyMessageDefaults(applyGatewayDefaults({}))),
+              ),
             ),
           ),
         ),
@@ -451,7 +456,11 @@ export function createConfigIO(overrides: ConfigIoDeps = {}) {
           applyTalkApiKey(
             applyModelDefaults(
               applyAgentDefaults(
-                applySessionDefaults(applyLoggingDefaults(applyMessageDefaults(validated.config))),
+                applySessionDefaults(
+                  applyLoggingDefaults(
+                    applyMessageDefaults(applyGatewayDefaults(validated.config)),
+                  ),
+                ),
               ),
             ),
           ),
