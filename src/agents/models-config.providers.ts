@@ -91,10 +91,18 @@ interface OllamaTagsResponse {
   models: OllamaModel[];
 }
 
+let ollamaCache: { timestamp: number; models: ModelDefinitionConfig[] } | null = null;
+const OLLAMA_CACHE_TTL = 30_000;
+
 async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
   // Skip Ollama discovery in test environments
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
     return [];
+  }
+
+  const now = Date.now();
+  if (ollamaCache && now - ollamaCache.timestamp < OLLAMA_CACHE_TTL) {
+    return ollamaCache.models;
   }
   try {
     const response = await fetch(`${OLLAMA_API_BASE_URL}/api/tags`, {
@@ -109,7 +117,7 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
       console.warn("No Ollama models found on local instance");
       return [];
     }
-    return data.models.map((model) => {
+    const models = data.models.map((model) => {
       const modelId = model.name;
       const isReasoning =
         modelId.toLowerCase().includes("r1") || modelId.toLowerCase().includes("reasoning");
@@ -121,8 +129,11 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
         cost: OLLAMA_DEFAULT_COST,
         contextWindow: OLLAMA_DEFAULT_CONTEXT_WINDOW,
         maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
-      };
+      } satisfies ModelDefinitionConfig;
     });
+
+    ollamaCache = { timestamp: Date.now(), models };
+    return models;
   } catch (error) {
     console.warn(`Failed to discover Ollama models: ${String(error)}`);
     return [];

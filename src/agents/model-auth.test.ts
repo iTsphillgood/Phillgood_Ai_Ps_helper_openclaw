@@ -281,6 +281,30 @@ describe("getApiKeyForModel", () => {
     }
   });
 
+  it("resolves Ollama API key from env", async () => {
+    const previousOllamaKey = process.env.OLLAMA_API_KEY;
+
+    try {
+      process.env.OLLAMA_API_KEY = "ollama-test-key";
+
+      vi.resetModules();
+      const { resolveApiKeyForProvider } = await import("./model-auth.js");
+
+      const resolved = await resolveApiKeyForProvider({
+        provider: "ollama",
+        store: { version: 1, profiles: {} },
+      });
+      expect(resolved.apiKey).toBe("ollama-test-key");
+      expect(resolved.source).toContain("OLLAMA_API_KEY");
+    } finally {
+      if (previousOllamaKey === undefined) {
+        delete process.env.OLLAMA_API_KEY;
+      } else {
+        process.env.OLLAMA_API_KEY = previousOllamaKey;
+      }
+    }
+  });
+
   it("prefers Bedrock bearer token over access keys and profile", async () => {
     const previous = {
       bearer: process.env.AWS_BEARER_TOKEN_BEDROCK,
