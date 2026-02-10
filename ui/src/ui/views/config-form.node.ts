@@ -338,6 +338,7 @@ function renderTextInput(params: {
             type="button"
             class="cfg-input__reset"
             title="Reset to default"
+          aria-label="Reset to default"
             ?disabled=${disabled}
             @click=${() => onPatch(path, schema.default)}
           >↺</button>
@@ -374,6 +375,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Decrease value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue - 1)}
         >−</button>
@@ -391,6 +393,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Increase value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue + 1)}
         >+</button>
@@ -420,6 +423,28 @@ function renderSelect(params: {
   );
   const unset = "__unset__";
 
+  // Check if we are selecting a model to add UX hints
+  const isModelSelect =
+    String(path.at(-1)).toLowerCase().includes("model") ||
+    String(path.at(-1)).toLowerCase().includes("provider");
+
+  const formatOption = (opt: unknown) => {
+    const s = String(opt);
+    if (!isModelSelect) return s;
+    if (s.startsWith("ollama:") || s.startsWith("local:")) return `🏠 ${s} (Local)`;
+    if (
+      s.startsWith("openai:") ||
+      s.startsWith("anthropic:") ||
+      s.startsWith("google:") ||
+      s.startsWith("mistral:") ||
+      s.startsWith("groq:") ||
+      s.startsWith("openrouter:")
+    ) {
+      return `☁️ ${s} (Cloud)`;
+    }
+    return s;
+  };
+
   return html`
     <div class="cfg-field">
       ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
@@ -436,7 +461,7 @@ function renderSelect(params: {
         <option value=${unset}>Select...</option>
         ${options.map(
           (opt, idx) => html`
-          <option value=${String(idx)}>${String(opt)}</option>
+          <option value=${String(idx)}>${formatOption(opt)}</option>
         `,
         )}
       </select>
@@ -616,6 +641,7 @@ function renderArray(params: {
                   type="button"
                   class="cfg-array__item-remove"
                   title="Remove item"
+                  aria-label="Remove item"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = [...arr];
@@ -758,6 +784,7 @@ function renderMapField(params: {
                   type="button"
                   class="cfg-map__item-remove"
                   title="Remove entry"
+                  aria-label="Remove entry"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = { ...(value ?? {}) };
