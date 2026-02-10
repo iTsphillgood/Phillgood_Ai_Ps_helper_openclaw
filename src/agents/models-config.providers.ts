@@ -76,6 +76,9 @@ const OLLAMA_DEFAULT_COST = {
   cacheWrite: 0,
 };
 
+let ollamaCache: { timestamp: number; models: ModelDefinitionConfig[] } | null = null;
+const OLLAMA_CACHE_TTL = 30_000; // 30 seconds
+
 interface OllamaModel {
   name: string;
   modified_at: string;
@@ -92,6 +95,11 @@ interface OllamaTagsResponse {
 }
 
 async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
+  const now = Date.now();
+  if (ollamaCache && now - ollamaCache.timestamp < OLLAMA_CACHE_TTL) {
+    return ollamaCache.models;
+  }
+
   // Skip Ollama discovery in test environments
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
     return [];
@@ -109,7 +117,7 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
       console.warn("No Ollama models found on local instance");
       return [];
     }
-    return data.models.map((model) => {
+    const models = data.models.map((model) => {
       const modelId = model.name;
       const isReasoning =
         modelId.toLowerCase().includes("r1") || modelId.toLowerCase().includes("reasoning");
@@ -121,8 +129,11 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
         cost: OLLAMA_DEFAULT_COST,
         contextWindow: OLLAMA_DEFAULT_CONTEXT_WINDOW,
         maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
-      };
+      } satisfies ModelDefinitionConfig;
     });
+
+    ollamaCache = { timestamp: now, models };
+    return models;
   } catch (error) {
     console.warn(`Failed to discover Ollama models: ${String(error)}`);
     return [];
@@ -457,8 +468,10 @@ export async function resolveImplicitProviders(params: {
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+
+  const ollamaProvider = await buildOllamaProvider();
+  if (ollamaKey || (ollamaProvider.models && ollamaProvider.models.length > 0)) {
+    providers.ollama = { ...ollamaProvider, apiKey: ollamaKey ?? "ollama" };
   }
 
   return providers;
