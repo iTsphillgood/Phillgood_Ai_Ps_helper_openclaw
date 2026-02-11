@@ -93,6 +93,36 @@ const icons = {
   `,
 };
 
+export function decorateModelOption(option: unknown): string {
+  const s = String(option);
+  const lower = s.toLowerCase();
+
+  // Local models (Free)
+  if (
+    lower.startsWith("ollama") ||
+    lower.startsWith("local") ||
+    lower.startsWith("lmstudio") ||
+    lower.startsWith("llamafile")
+  ) {
+    return `🏠 ${s} (Free)`;
+  }
+
+  // Cloud models (Paid)
+  if (
+    lower.startsWith("openai") ||
+    lower.startsWith("anthropic") ||
+    lower.startsWith("google") ||
+    lower.startsWith("mistral") ||
+    lower.startsWith("groq") ||
+    lower.startsWith("bedrock") ||
+    lower.startsWith("cohere")
+  ) {
+    return `☁️ ${s}`;
+  }
+
+  return s;
+}
+
 export function renderNode(params: {
   schema: JsonSchema;
   value: unknown;
@@ -419,6 +449,7 @@ function renderSelect(params: {
     (opt) => opt === resolvedValue || String(opt) === String(resolvedValue),
   );
   const unset = "__unset__";
+  const isModelField = pathKey(path).toLowerCase().includes("model");
 
   return html`
     <div class="cfg-field">
@@ -436,7 +467,7 @@ function renderSelect(params: {
         <option value=${unset}>Select...</option>
         ${options.map(
           (opt, idx) => html`
-          <option value=${String(idx)}>${String(opt)}</option>
+          <option value=${String(idx)}>${isModelField ? decorateModelOption(opt) : String(opt)}</option>
         `,
         )}
       </select>
