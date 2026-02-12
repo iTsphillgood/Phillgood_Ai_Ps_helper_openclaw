@@ -1,0 +1,4 @@
+## 2026-01-30 - Reflected XSS in Control UI Configuration
+**Vulnerability:** The Control UI injected configuration values (`assistantName`, `assistantAvatar`) into the HTML response using `JSON.stringify` inside a `<script>` tag. This allowed an attacker to inject arbitrary JavaScript by closing the script tag (e.g., `</script><script>alert(1)</script>`).
+**Learning:** `JSON.stringify` is not safe for generating JavaScript code inside HTML `<script>` tags because it does not escape HTML characters like `<`, `>`, and `/`. A string containing `</script>` will terminate the script block even if it is inside a JSON string.
+**Prevention:** Use a safe serialization function that escapes HTML-sensitive characters (unicode escapes like `\u003c`, `\u003e`, `\u002f`) when embedding JSON in HTML. Implemented `safeJsonStringify` to handle this.
