@@ -154,7 +154,7 @@ export function renderNode(params: {
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, lit)}
               >
-                ${String(lit)}
+                ${decorateOption(lit, path)}
               </button>
             `,
             )}
@@ -213,7 +213,7 @@ export function renderNode(params: {
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, opt)}
               >
-                ${String(opt)}
+                ${decorateOption(opt, path)}
               </button>
             `,
             )}
@@ -436,12 +436,50 @@ function renderSelect(params: {
         <option value=${unset}>Select...</option>
         ${options.map(
           (opt, idx) => html`
-          <option value=${String(idx)}>${String(opt)}</option>
+          <option value=${String(idx)}>${decorateOption(opt, path)}</option>
         `,
         )}
       </select>
     </div>
   `;
+}
+
+function decorateOption(option: unknown, path: Array<string | number>): string {
+  const val = String(option);
+  const key = pathKey(path);
+  // Check if it's a model field
+  const isModel = key.endsWith(".model") || key === "model" || key.endsWith("Model");
+
+  if (!isModel) return val;
+
+  const lower = val.toLowerCase();
+
+  // Known local indicators
+  if (lower.startsWith("ollama") || lower.includes("local")) {
+    return `🏠 (Local) ${val}`;
+  }
+
+  // Known cloud indicators
+  const cloudProviders = [
+    "openai",
+    "anthropic",
+    "google",
+    "azure",
+    "bedrock",
+    "minimax",
+    "moonshot",
+    "venice",
+    "qwen",
+    "xiaomi",
+    "mistral-api",
+    "deepseek",
+  ];
+
+  if (cloudProviders.some((p) => lower.startsWith(p))) {
+    return `☁️ (Cloud) ${val}`;
+  }
+
+  return val;
 }
 
 function renderObject(params: {
