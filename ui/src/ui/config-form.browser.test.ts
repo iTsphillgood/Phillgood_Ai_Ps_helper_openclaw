@@ -256,4 +256,89 @@ describe("config form renderer", () => {
     const analysis = analyzeConfigSchema(schema);
     expect(analysis.unsupportedPaths).toContain("extra");
   });
+
+  it("decorates model options with emoji indicators", () => {
+    const onPatch = vi.fn();
+    const container = document.createElement("div");
+    const schema = {
+      type: "object",
+      properties: {
+        agent: {
+          type: "object",
+          properties: {
+            model: {
+              type: "string",
+              enum: [
+                "ollama/llama3",
+                "openai/gpt-4",
+                "anthropic/claude-3-opus",
+                "google/gemini-pro",
+                "azure/gpt-35-turbo",
+                "unknown-model",
+              ],
+            },
+          },
+        },
+      },
+    };
+    const analysis = analyzeConfigSchema(schema);
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: { agent: { model: "ollama/llama3" } },
+        onPatch,
+      }),
+      container,
+    );
+
+    const select = container.querySelector("select") as HTMLSelectElement | null;
+    expect(select).not.toBeNull();
+    if (!select) return;
+
+    const options = Array.from(select.options);
+    const labels = options.map((opt) => opt.text);
+
+    expect(labels).toContain("🏠 (Local) ollama/llama3");
+    expect(labels).toContain("☁️ (Cloud) openai/gpt-4");
+    expect(labels).toContain("☁️ (Cloud) anthropic/claude-3-opus");
+    expect(labels).toContain("unknown-model");
+  });
+
+  it("decorates model options in segmented control", () => {
+    const onPatch = vi.fn();
+    const container = document.createElement("div");
+    const schema = {
+      type: "object",
+      properties: {
+        agent: {
+          type: "object",
+          properties: {
+            model: {
+              type: "string",
+              enum: ["ollama/llama3", "openai/gpt-4"],
+            },
+          },
+        },
+      },
+    };
+    const analysis = analyzeConfigSchema(schema);
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: { agent: { model: "ollama/llama3" } },
+        onPatch,
+      }),
+      container,
+    );
+
+    const buttons = Array.from(container.querySelectorAll(".cfg-segmented__btn"));
+    const labels = buttons.map((btn) => btn.textContent?.trim());
+
+    expect(labels).toContain("🏠 (Local) ollama/llama3");
+    expect(labels).toContain("☁️ (Cloud) openai/gpt-4");
+  });
 });
