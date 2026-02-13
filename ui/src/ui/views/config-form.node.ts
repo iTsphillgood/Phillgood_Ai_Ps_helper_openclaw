@@ -26,6 +26,56 @@ function jsonValue(value: unknown): string {
   }
 }
 
+function isModelPath(path: Array<string | number>): boolean {
+  if (path.length === 0) return false;
+  const key = String(path[path.length - 1]).toLowerCase();
+  // Check for common model-related keys
+  if (key.includes("model")) return true;
+  // Specific known model keys from schema
+  if (key === "provider") return true; // provider selection
+  return false;
+}
+
+function decorateOption(value: unknown, path: Array<string | number>): string {
+  const str = String(value);
+  if (!isModelPath(path)) return str;
+
+  const lower = str.toLowerCase();
+
+  // Local models / providers
+  const localKeywords = [
+    "ollama",
+    "llama",
+    "mistral",
+    "gemma",
+    "phi",
+    "qwen",
+    "local",
+    "deepseek",
+  ];
+  if (localKeywords.some((k) => lower.includes(k))) {
+    return `${str} 🏠`;
+  }
+
+  // Cloud models / providers
+  const cloudKeywords = [
+    "gpt",
+    "claude",
+    "gemini",
+    "command-r",
+    "openai",
+    "anthropic",
+    "google",
+    "cohere",
+    "vertex",
+  ];
+  if (cloudKeywords.some((k) => lower.includes(k))) {
+    return `${str} ☁️`;
+  }
+
+  return str;
+}
+
 // SVG Icons as template literals
 const icons = {
   chevronDown: html`
@@ -154,7 +204,7 @@ export function renderNode(params: {
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, lit)}
               >
-                ${String(lit)}
+                ${decorateOption(lit, path)}
               </button>
             `,
             )}
@@ -213,7 +263,7 @@ export function renderNode(params: {
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, opt)}
               >
-                ${String(opt)}
+                ${decorateOption(opt, path)}
               </button>
             `,
             )}
@@ -338,6 +388,7 @@ function renderTextInput(params: {
             type="button"
             class="cfg-input__reset"
             title="Reset to default"
+            aria-label="Reset to default"
             ?disabled=${disabled}
             @click=${() => onPatch(path, schema.default)}
           >↺</button>
@@ -374,6 +425,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Decrease value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue - 1)}
         >−</button>
@@ -391,6 +443,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Increase value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue + 1)}
         >+</button>
@@ -436,7 +489,7 @@ function renderSelect(params: {
         <option value=${unset}>Select...</option>
         ${options.map(
           (opt, idx) => html`
-          <option value=${String(idx)}>${String(opt)}</option>
+          <option value=${String(idx)}>${decorateOption(opt, path)}</option>
         `,
         )}
       </select>
@@ -616,6 +669,7 @@ function renderArray(params: {
                   type="button"
                   class="cfg-array__item-remove"
                   title="Remove item"
+                  aria-label="Remove item"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = [...arr];
@@ -758,6 +812,7 @@ function renderMapField(params: {
                   type="button"
                   class="cfg-map__item-remove"
                   title="Remove entry"
+                  aria-label="Remove entry"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = { ...(value ?? {}) };

@@ -256,4 +256,61 @@ describe("config form renderer", () => {
     const analysis = analyzeConfigSchema(schema);
     expect(analysis.unsupportedPaths).toContain("extra");
   });
+
+  it("decorates model options with icons", () => {
+    const onPatch = vi.fn();
+    const container = document.createElement("div");
+    const schema = {
+      type: "object",
+      properties: {
+        primaryModel: {
+          type: "string",
+          enum: ["ollama/llama-3", "openai/gpt-4", "anthropic/claude-3-opus", "unknown-model"],
+        },
+        otherField: {
+          type: "string",
+          enum: ["ollama/llama-3", "openai/gpt-4"],
+        },
+      },
+    };
+    const analysis = analyzeConfigSchema(schema);
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: { primaryModel: "ollama/llama-3", otherField: "ollama/llama-3" },
+        onPatch,
+      }),
+      container,
+    );
+
+    const modelButtons = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(".cfg-segmented__btn"),
+    );
+
+    const llamaBtn = modelButtons.find((btn) =>
+      btn.textContent?.includes("ollama/llama-3 🏠"),
+    );
+    expect(llamaBtn).toBeDefined();
+
+    const gptBtn = modelButtons.find((btn) => btn.textContent?.includes("openai/gpt-4 ☁️"));
+    expect(gptBtn).toBeDefined();
+
+    const claudeBtn = modelButtons.find((btn) =>
+      btn.textContent?.includes("anthropic/claude-3-opus ☁️"),
+    );
+    expect(claudeBtn).toBeDefined();
+
+    const unknownBtn = modelButtons.find((btn) => btn.textContent?.includes("unknown-model"));
+    expect(unknownBtn).toBeDefined();
+    expect(unknownBtn?.textContent).not.toContain("🏠");
+    expect(unknownBtn?.textContent).not.toContain("☁️");
+
+    // Should NOT decorate otherField options
+    const llamaUndecorated = modelButtons.find(
+      (btn) => btn.textContent?.trim() === "ollama/llama-3",
+    );
+    expect(llamaUndecorated).toBeDefined();
+  });
 });
