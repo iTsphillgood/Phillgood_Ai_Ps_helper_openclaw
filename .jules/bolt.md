@@ -1,0 +1,3 @@
+## 2024-05-22 - [Ollama Discovery Latency]
+**Learning:** `resolveImplicitProviders` triggers `discoverOllamaModels` (and potentially others) on every agent execution via `ensureOpenClawModelsJson`. For local providers like Ollama, this adds significant latency (network roundtrip) to every message if no caching is present. Also discovered that `OLLAMA_API_KEY` was missing from `envMap` in `model-auth.ts`, preventing env-based configuration.
+**Action:** When implementing provider discovery or implicit configuration loading, always cache expensive operations (like HTTP requests) with a short TTL to balance responsiveness and performance. Ensure environment variable mappings are comprehensive for all supported providers.

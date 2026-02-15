@@ -91,11 +91,20 @@ interface OllamaTagsResponse {
   models: OllamaModel[];
 }
 
+let ollamaDiscoveryCache: { timestamp: number; models: ModelDefinitionConfig[] } | null = null;
+const OLLAMA_CACHE_TTL = 30000;
+
 async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
   // Skip Ollama discovery in test environments
   if (process.env.VITEST || process.env.NODE_ENV === "test") {
     return [];
   }
+
+  const now = Date.now();
+  if (ollamaDiscoveryCache && now - ollamaDiscoveryCache.timestamp < OLLAMA_CACHE_TTL) {
+    return ollamaDiscoveryCache.models;
+  }
+
   try {
     const response = await fetch(`${OLLAMA_API_BASE_URL}/api/tags`, {
       signal: AbortSignal.timeout(5000),
@@ -109,7 +118,7 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
       console.warn("No Ollama models found on local instance");
       return [];
     }
-    return data.models.map((model) => {
+    const result = data.models.map((model) => {
       const modelId = model.name;
       const isReasoning =
         modelId.toLowerCase().includes("r1") || modelId.toLowerCase().includes("reasoning");
@@ -123,6 +132,9 @@ async function discoverOllamaModels(): Promise<ModelDefinitionConfig[]> {
         maxTokens: OLLAMA_DEFAULT_MAX_TOKENS,
       };
     });
+
+    ollamaDiscoveryCache = { timestamp: now, models: result };
+    return result;
   } catch (error) {
     console.warn(`Failed to discover Ollama models: ${String(error)}`);
     return [];
