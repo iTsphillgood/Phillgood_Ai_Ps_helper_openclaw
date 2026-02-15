@@ -172,6 +172,42 @@ function renderAttachmentPreview(props: ChatProps) {
   `;
 }
 
+function renderModelBadge(props: ChatProps) {
+  const activeSession = props.sessions?.sessions?.find((row) => row.key === props.sessionKey);
+  const model = activeSession?.model;
+
+  if (!model) return nothing;
+
+  const provider = activeSession.modelProvider?.toLowerCase() ?? "";
+  const modelLower = model.toLowerCase();
+
+  const isLocal =
+    provider === "ollama" ||
+    provider === "local" ||
+    provider === "lmstudio" ||
+    modelLower.includes("local") ||
+    modelLower.includes("llama") ||
+    (modelLower.includes("mistral") && provider !== "mistral");
+
+  const icon = isLocal ? "🏡" : "☁️";
+  const text = isLocal ? "Local" : "Cloud";
+  const tooltip = `${model}${provider ? ` (${provider})` : ""}`;
+
+  // Use pill classes for styling
+  const classes = isLocal ? "pill pill--sm pill--ok" : "pill pill--sm";
+
+  return html`
+    <div
+      class="${classes}"
+      title="${tooltip}"
+      style="margin-left: auto; font-weight: normal;"
+    >
+      <span>${icon}</span>
+      <span>${text}</span>
+    </div>
+  `;
+}
+
 export function renderChat(props: ChatProps) {
   const canCompose = props.connected;
   const isBusy = props.sending || props.stream !== null;
@@ -332,7 +368,12 @@ export function renderChat(props: ChatProps) {
         ${renderAttachmentPreview(props)}
         <div class="chat-compose__row">
           <label class="field chat-compose__field">
-            <span>Message</span>
+            <div
+              style="display: flex; justify-content: space-between; align-items: center; width: 100%;"
+            >
+              <span>Message</span>
+              ${renderModelBadge(props)}
+            </div>
             <textarea
               ${ref((el) => el && adjustTextareaHeight(el as HTMLTextAreaElement))}
               .value=${props.draft}
