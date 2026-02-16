@@ -1,0 +1,3 @@
+## 2026-01-30 - Local Icon Definitions Bypass Accessibility Checks
+**Learning:** The configuration form (`ui/src/ui/views/config-form.node.ts`) defines its own SVG icons locally as template literals, bypassing the centralized `ui/src/ui/icons.ts` which might enforce or simplify `aria-hidden` usage. This resulted in decorative icons being exposed to screen readers and icon-only buttons lacking `aria-label`.
+**Action:** When auditing for accessibility, check for locally defined SVG strings in views, not just usage of the shared `icons` module. Ensure all such local definitions include `aria-hidden="true"` and their container buttons have explicit `aria-label`.
