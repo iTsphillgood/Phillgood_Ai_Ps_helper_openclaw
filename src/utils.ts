@@ -109,9 +109,28 @@ function resolveLidMappingDirs(opts?: JidToE164Options): string[] {
   return [...dirs];
 }
 
+// Cache for reverse LID lookups to avoid repeated file system access.
+// Stores successful mappings and nulls (negative cache).
+// LRU eviction policy with a hard limit of 1000 entries.
+const lidReverseCache = new Map<string, string | null>();
+
 function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | null {
+  const key = `${lid}|${opts?.authDir ?? ""}|${opts?.lidMappingDirs?.join(",") ?? ""}`;
+  if (lidReverseCache.has(key)) {
+    // Refresh LRU position
+    const val = lidReverseCache.get(key);
+    lidReverseCache.delete(key);
+    // val should not be undefined if has(key) is true
+    if (val !== undefined) {
+      lidReverseCache.set(key, val);
+      return val;
+    }
+  }
+
   const mappingFilename = `lid-mapping-${lid}_reverse.json`;
   const mappingDirs = resolveLidMappingDirs(opts);
+  let result: string | null = null;
+
   for (const dir of mappingDirs) {
     const mappingPath = path.join(dir, mappingFilename);
     try {
@@ -120,12 +139,22 @@ function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | n
       if (phone === null || phone === undefined) {
         continue;
       }
-      return normalizeE164(String(phone));
+      result = normalizeE164(String(phone));
+      break;
     } catch {
       // Try the next location.
     }
   }
-  return null;
+
+  if (lidReverseCache.size >= 1000) {
+    const firstKey = lidReverseCache.keys().next().value;
+    if (firstKey !== undefined) {
+      lidReverseCache.delete(firstKey);
+    }
+  }
+  lidReverseCache.set(key, result);
+
+  return result;
 }
 
 export function jidToE164(jid: string, opts?: JidToE164Options): string | null {
