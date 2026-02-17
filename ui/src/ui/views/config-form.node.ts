@@ -30,6 +30,7 @@ function jsonValue(value: unknown): string {
 const icons = {
   chevronDown: html`
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -42,6 +43,7 @@ const icons = {
   `,
   plus: html`
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -55,6 +57,7 @@ const icons = {
   `,
   minus: html`
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -67,6 +70,7 @@ const icons = {
   `,
   trash: html`
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -80,6 +84,7 @@ const icons = {
   `,
   edit: html`
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -146,18 +151,20 @@ export function renderNode(params: {
           ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
           ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
           <div class="cfg-segmented">
-            ${literals.map(
-              (lit, idx) => html`
+            ${literals.map((lit, idx) => {
+              const active = lit === resolvedValue || String(lit) === String(resolvedValue);
+              return html`
               <button
                 type="button"
-                class="cfg-segmented__btn ${lit === resolvedValue || String(lit) === String(resolvedValue) ? "active" : ""}"
+                class="cfg-segmented__btn ${active ? "active" : ""}"
+                aria-pressed=${active ? "true" : "false"}
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, lit)}
               >
                 ${String(lit)}
               </button>
-            `,
-            )}
+            `;
+            })}
           </div>
         </div>
       `;
@@ -205,18 +212,20 @@ export function renderNode(params: {
           ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
           ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
           <div class="cfg-segmented">
-            ${options.map(
-              (opt) => html`
+            ${options.map((opt) => {
+              const active = opt === resolvedValue || String(opt) === String(resolvedValue);
+              return html`
               <button
                 type="button"
-                class="cfg-segmented__btn ${opt === resolvedValue || String(opt) === String(resolvedValue) ? "active" : ""}"
+                class="cfg-segmented__btn ${active ? "active" : ""}"
+                aria-pressed=${active ? "true" : "false"}
                 ?disabled=${disabled}
                 @click=${() => onPatch(path, opt)}
               >
                 ${String(opt)}
               </button>
-            `,
-            )}
+            `;
+            })}
           </div>
         </div>
       `;
@@ -338,6 +347,7 @@ function renderTextInput(params: {
             type="button"
             class="cfg-input__reset"
             title="Reset to default"
+            aria-label="Reset to default"
             ?disabled=${disabled}
             @click=${() => onPatch(path, schema.default)}
           >↺</button>
@@ -374,6 +384,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Decrease value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue - 1)}
         >−</button>
@@ -391,6 +402,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Increase value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue + 1)}
         >+</button>
@@ -616,6 +628,7 @@ function renderArray(params: {
                   type="button"
                   class="cfg-array__item-remove"
                   title="Remove item"
+                  aria-label="Remove item"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = [...arr];
@@ -758,6 +771,7 @@ function renderMapField(params: {
                   type="button"
                   class="cfg-map__item-remove"
                   title="Remove entry"
+                  aria-label="Remove entry"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = { ...(value ?? {}) };
