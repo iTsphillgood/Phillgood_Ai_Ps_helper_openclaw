@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import {
+  _resetLidCache,
   assertWebChannel,
   CONFIG_DIR,
   ensureDir,
@@ -76,6 +77,11 @@ describe("normalizeE164 & toWhatsappJid", () => {
 });
 
 describe("jidToE164", () => {
+  // Clear cache to prevent pollution between tests
+  afterEach(() => {
+    _resetLidCache();
+  });
+
   it("maps @lid using reverse mapping file", () => {
     const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-123_reverse.json");
     const original = fs.readFileSync;
@@ -120,6 +126,34 @@ describe("jidToE164", () => {
     expect(jidToE164("321@lid", { lidMappingDirs: [first, second] })).toBe("+123321");
     fs.rmSync(first, { recursive: true, force: true });
     fs.rmSync(second, { recursive: true, force: true });
+  });
+
+  it("uses cache for subsequent lookups", () => {
+    const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-999_reverse.json");
+    const original = fs.readFileSync;
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      // biome-ignore lint/suspicious/noExplicitAny: forwarding to native signature
+      .mockImplementation((path: any, encoding?: any) => {
+        if (path === mappingPath) {
+          return `"5559999"`;
+        }
+        return original(path, encoding);
+      });
+
+    // First call: should hit FS
+    expect(jidToE164("999@lid")).toBe("+5559999");
+    // We can't guarantee how many directories are checked before finding it,
+    // so we just track the count.
+    const countAfterFirst = spy.mock.calls.length;
+    expect(countAfterFirst).toBeGreaterThan(0);
+
+    // Second call: should hit cache
+    expect(jidToE164("999@lid")).toBe("+5559999");
+    // Should not increment count
+    expect(spy).toHaveBeenCalledTimes(countAfterFirst);
+
+    spy.mockRestore();
   });
 });
 
