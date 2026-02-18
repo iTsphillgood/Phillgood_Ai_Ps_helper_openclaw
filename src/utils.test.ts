@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import {
+  _resetLidCache,
   assertWebChannel,
   CONFIG_DIR,
   ensureDir,
@@ -16,6 +17,10 @@ import {
   toWhatsappJid,
   withWhatsAppPrefix,
 } from "./utils.js";
+
+afterEach(() => {
+  _resetLidCache();
+});
 
 describe("normalizePath", () => {
   it("adds leading slash when missing", () => {
@@ -120,6 +125,31 @@ describe("jidToE164", () => {
     expect(jidToE164("321@lid", { lidMappingDirs: [first, second] })).toBe("+123321");
     fs.rmSync(first, { recursive: true, force: true });
     fs.rmSync(second, { recursive: true, force: true });
+  });
+
+  it("uses cached mapping", () => {
+    const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-999_reverse.json");
+    const original = fs.readFileSync;
+    let readCount = 0;
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      // biome-ignore lint/suspicious/noExplicitAny: forwarding to native signature
+      .mockImplementation((path: any, encoding?: any) => {
+        if (path === mappingPath) {
+          readCount++;
+          return `"555000999"`;
+        }
+        return original(path, encoding);
+      });
+
+    expect(jidToE164("999@lid")).toBe("+555000999");
+    expect(readCount).toBe(1);
+
+    // Should use cache
+    expect(jidToE164("999@lid")).toBe("+555000999");
+    expect(readCount).toBe(1);
+
+    spy.mockRestore();
   });
 });
 
