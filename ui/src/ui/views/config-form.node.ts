@@ -26,6 +26,10 @@ function jsonValue(value: unknown): string {
   }
 }
 
+function getFieldId(path: Array<string | number>): string {
+  return `cfg-${path.map((p) => String(p).replace(/[^a-zA-Z0-9]/g, "-")).join("-")}`;
+}
+
 // SVG Icons as template literals
 const icons = {
   chevronDown: html`
@@ -300,13 +304,15 @@ function renderTextInput(params: {
     hint?.placeholder ??
     (isSensitive ? "••••" : schema.default !== undefined ? `Default: ${schema.default}` : "");
   const displayValue = value ?? "";
+  const id = getFieldId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${id}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <div class="cfg-input-wrap">
         <input
+          id=${id}
           type=${isSensitive ? "password" : inputType}
           class="cfg-input"
           placeholder=${placeholder}
@@ -338,6 +344,7 @@ function renderTextInput(params: {
             type="button"
             class="cfg-input__reset"
             title="Reset to default"
+            aria-label="Reset to default"
             ?disabled=${disabled}
             @click=${() => onPatch(path, schema.default)}
           >↺</button>
@@ -365,19 +372,22 @@ function renderNumberInput(params: {
   const help = hint?.help ?? schema.description;
   const displayValue = value ?? schema.default ?? "";
   const numValue = typeof displayValue === "number" ? displayValue : 0;
+  const id = getFieldId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${id}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <div class="cfg-number">
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Decrease value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue - 1)}
         >−</button>
         <input
+          id=${id}
           type="number"
           class="cfg-number__input"
           .value=${displayValue == null ? "" : String(displayValue)}
@@ -391,6 +401,7 @@ function renderNumberInput(params: {
         <button
           type="button"
           class="cfg-number__btn"
+          aria-label="Increase value"
           ?disabled=${disabled}
           @click=${() => onPatch(path, numValue + 1)}
         >+</button>
@@ -419,12 +430,14 @@ function renderSelect(params: {
     (opt) => opt === resolvedValue || String(opt) === String(resolvedValue),
   );
   const unset = "__unset__";
+  const id = getFieldId(path);
 
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label" for=${id}>${label}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <select
+        id=${id}
         class="cfg-select"
         ?disabled=${disabled}
         .value=${currentIndex >= 0 ? String(currentIndex) : unset}
@@ -616,6 +629,7 @@ function renderArray(params: {
                   type="button"
                   class="cfg-array__item-remove"
                   title="Remove item"
+                  aria-label="Remove item"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = [...arr];
@@ -758,6 +772,7 @@ function renderMapField(params: {
                   type="button"
                   class="cfg-map__item-remove"
                   title="Remove entry"
+                  aria-label="Remove entry"
                   ?disabled=${disabled}
                   @click=${() => {
                     const next = { ...(value ?? {}) };
