@@ -453,12 +453,17 @@ export async function resolveImplicitProviders(params: {
     providers.xiaomi = { ...buildXiaomiProvider(), apiKey: xiaomiKey };
   }
 
-  // Ollama provider - only add if explicitly configured
+  // Ollama provider - auto-discover if no key provided, or use configured key
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+
+  const discoveredOllama = await buildOllamaProvider();
+  if (ollamaKey || (discoveredOllama.models && discoveredOllama.models.length > 0)) {
+    providers.ollama = {
+      ...discoveredOllama,
+      apiKey: ollamaKey || "ollama", // Dummy key to satisfy registry
+    };
   }
 
   return providers;
