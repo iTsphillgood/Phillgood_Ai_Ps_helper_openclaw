@@ -15,6 +15,7 @@ import {
   sleep,
   toWhatsappJid,
   withWhatsAppPrefix,
+  _resetLidCache,
 } from "./utils.js";
 
 describe("normalizePath", () => {
@@ -120,6 +121,45 @@ describe("jidToE164", () => {
     expect(jidToE164("321@lid", { lidMappingDirs: [first, second] })).toBe("+123321");
     fs.rmSync(first, { recursive: true, force: true });
     fs.rmSync(second, { recursive: true, force: true });
+  });
+
+  it("caches LID reverse mapping", () => {
+    const filename = "lid-mapping-99999_reverse.json";
+    const original = fs.readFileSync;
+    let callCount = 0;
+
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      // biome-ignore lint/suspicious/noExplicitAny: forwarding to native signature
+      .mockImplementation((p: any, encoding?: any) => {
+        if (typeof p === "string" && p.endsWith(filename)) {
+          callCount++;
+          return `"5559999"`;
+        }
+        return original(p, encoding);
+      });
+
+    try {
+      _resetLidCache();
+
+      // First call - should hit disk
+      expect(jidToE164("99999@lid")).toBe("+5559999");
+      expect(callCount).toBe(1);
+
+      // Second call - should hit cache
+      expect(jidToE164("99999@lid")).toBe("+5559999");
+      expect(callCount).toBe(1);
+
+      // Reset cache
+      _resetLidCache();
+
+      // Third call - should hit disk again
+      expect(jidToE164("99999@lid")).toBe("+5559999");
+      expect(callCount).toBe(2);
+    } finally {
+      spy.mockRestore();
+      _resetLidCache();
+    }
   });
 });
 
