@@ -129,24 +129,32 @@ export function isLocalGatewayAddress(ip: string | undefined): boolean {
 export async function resolveGatewayBindHost(
   bind: import("../config/config.js").GatewayBindMode | undefined,
   customHost?: string,
+  opts?: { canBindToHost?: (host: string) => Promise<boolean> },
 ): Promise<string> {
   const mode = bind ?? "loopback";
+  const canBind = opts?.canBindToHost ?? canBindToHost;
 
   if (mode === "loopback") {
     // 127.0.0.1 rarely fails, but handle gracefully
-    if (await canBindToHost("127.0.0.1")) {
+    if (await canBind("127.0.0.1")) {
       return "127.0.0.1";
     }
-    return "0.0.0.0"; // extreme fallback
+    if (await canBind("::1")) {
+      return "::1";
+    }
+    throw new Error("Unable to bind to loopback interface (127.0.0.1 or ::1). Check your network configuration.");
   }
 
   if (mode === "tailnet") {
     const tailnetIP = pickPrimaryTailnetIPv4();
-    if (tailnetIP && (await canBindToHost(tailnetIP))) {
+    if (tailnetIP && (await canBind(tailnetIP))) {
       return tailnetIP;
     }
-    if (await canBindToHost("127.0.0.1")) {
+    if (await canBind("127.0.0.1")) {
       return "127.0.0.1";
+    }
+    if (await canBind("::1")) {
+      return "::1";
     }
     return "0.0.0.0";
   }
@@ -161,7 +169,7 @@ export async function resolveGatewayBindHost(
       return "0.0.0.0";
     } // invalid config → fall back to all
 
-    if (isValidIPv4(host) && (await canBindToHost(host))) {
+    if (isValidIPv4(host) && (await canBind(host))) {
       return host;
     }
     // Custom IP failed → fall back to LAN
@@ -169,8 +177,11 @@ export async function resolveGatewayBindHost(
   }
 
   if (mode === "auto") {
-    if (await canBindToHost("127.0.0.1")) {
+    if (await canBind("127.0.0.1")) {
       return "127.0.0.1";
+    }
+    if (await canBind("::1")) {
+      return "::1";
     }
     return "0.0.0.0";
   }
@@ -204,13 +215,22 @@ export async function resolveGatewayListenHosts(
   bindHost: string,
   opts?: { canBindToHost?: (host: string) => Promise<boolean> },
 ): Promise<string[]> {
-  if (bindHost !== "127.0.0.1") {
-    return [bindHost];
-  }
   const canBind = opts?.canBindToHost ?? canBindToHost;
-  if (await canBind("::1")) {
-    return [bindHost, "::1"];
+
+  if (bindHost === "127.0.0.1") {
+    if (await canBind("::1")) {
+      return ["127.0.0.1", "::1"];
+    }
+    return ["127.0.0.1"];
   }
+
+  if (bindHost === "::1") {
+    if (await canBind("127.0.0.1")) {
+      return ["::1", "127.0.0.1"];
+    }
+    return ["::1"];
+  }
+
   return [bindHost];
 }
 
