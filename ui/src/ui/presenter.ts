@@ -1,5 +1,5 @@
 import type { CronJob, GatewaySessionRow, PresenceEntry } from "./types";
-import { formatAgo, formatDurationMs, formatMs } from "./format";
+import { formatAgo, formatDurationMs, formatMs, formatUsd } from "./format";
 
 export function formatPresenceSummary(entry: PresenceEntry): string {
   const host = entry.host ?? "unknown";
@@ -24,6 +24,10 @@ export function formatSessionTokens(row: GatewaySessionRow) {
   const total = row.totalTokens ?? 0;
   const ctx = row.contextTokens ?? 0;
   return ctx ? `${total} / ${ctx}` : String(total);
+}
+
+export function formatSessionCost(row: GatewaySessionRow) {
+  return formatUsd(row.totalCost);
 }
 
 export function formatEventPayload(payload: unknown): string {
