@@ -27,6 +27,7 @@ import {
   parseAgentSessionKey,
 } from "../routing/session-key.js";
 import { normalizeSessionDeliveryFields } from "../utils/delivery-context.js";
+import { estimateUsageCost, resolveModelCostConfig } from "../utils/usage-format.js";
 import {
   readFirstUserMessageFromTranscript,
   readLastMessagePreviewFromTranscript,
@@ -608,6 +609,16 @@ export function listSessionsFromStore(params: {
       const id = parsed?.id;
       const origin = entry?.origin;
       const originLabel = origin?.label;
+      const costConfig = resolveModelCostConfig({
+        provider: entry?.modelProvider,
+        model: entry?.model,
+        config: cfg,
+      });
+      const totalCost = estimateUsageCost({
+        usage: { input, output },
+        cost: costConfig,
+      });
+
       const displayName =
         entry?.displayName ??
         (channel
@@ -647,6 +658,7 @@ export function listSessionsFromStore(params: {
         inputTokens: entry?.inputTokens,
         outputTokens: entry?.outputTokens,
         totalTokens: total,
+        totalCost,
         responseUsage: entry?.responseUsage,
         modelProvider: entry?.modelProvider,
         model: entry?.model,

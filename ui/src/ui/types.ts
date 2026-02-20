@@ -360,6 +360,7 @@ export type GatewaySessionRow = {
   inputTokens?: number;
   outputTokens?: number;
   totalTokens?: number;
+  totalCost?: number;
   model?: string;
   modelProvider?: string;
   contextTokens?: number;

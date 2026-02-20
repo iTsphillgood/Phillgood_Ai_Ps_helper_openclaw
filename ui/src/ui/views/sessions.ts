@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import type { GatewaySessionRow, SessionsListResult } from "../types";
 import { formatAgo } from "../format";
 import { pathForTab } from "../navigation";
-import { formatSessionTokens } from "../presenter";
+import { formatSessionCost, formatSessionTokens } from "../presenter";
 
 export type SessionsProps = {
   loading: boolean;
@@ -157,6 +157,7 @@ export function renderSessions(props: SessionsProps) {
           <div>Kind</div>
           <div>Updated</div>
           <div>Tokens</div>
+          <div>Cost</div>
           <div>Thinking</div>
           <div>Verbose</div>
           <div>Reasoning</div>
@@ -215,6 +216,7 @@ function renderRow(
       <div>${row.kind}</div>
       <div>${updated}</div>
       <div>${formatSessionTokens(row)}</div>
+      <div>${formatSessionCost(row)}</div>
       <div>
         <select
           .value=${thinking}

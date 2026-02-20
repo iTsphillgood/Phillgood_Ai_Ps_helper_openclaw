@@ -37,6 +37,13 @@ export function formatList(values?: Array<string | null | undefined>): string {
   return values.filter((v): v is string => Boolean(v && v.trim())).join(", ");
 }
 
+export function formatUsd(value?: number): string {
+  if (value === undefined || !Number.isFinite(value)) return "n/a";
+  if (value < 0.0001) return "<$0.0001";
+  if (value < 0.01) return `$${value.toFixed(4)}`;
+  return `$${value.toFixed(2)}`;
+}
+
 export function clampText(value: string, max = 120): string {
   if (value.length <= max) return value;
   return `${value.slice(0, Math.max(0, max - 1))}…`;
