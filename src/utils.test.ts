@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  _resetLidCache,
   assertWebChannel,
   CONFIG_DIR,
   ensureDir,
@@ -76,6 +77,10 @@ describe("normalizeE164 & toWhatsappJid", () => {
 });
 
 describe("jidToE164", () => {
+  afterEach(() => {
+    _resetLidCache();
+  });
+
   it("maps @lid using reverse mapping file", () => {
     const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-123_reverse.json");
     const original = fs.readFileSync;
@@ -120,6 +125,28 @@ describe("jidToE164", () => {
     expect(jidToE164("321@lid", { lidMappingDirs: [first, second] })).toBe("+123321");
     fs.rmSync(first, { recursive: true, force: true });
     fs.rmSync(second, { recursive: true, force: true });
+  });
+
+  it("caches mapping results", () => {
+    const authDir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-auth-"));
+    const mappingPath = path.join(authDir, "lid-mapping-999999_reverse.json");
+    fs.writeFileSync(mappingPath, JSON.stringify("5550000"));
+
+    const spy = vi.spyOn(fs, "readFileSync");
+
+    // First call: reads from disk
+    expect(jidToE164("999999@lid", { authDir })).toBe("+5550000");
+
+    const callsBefore = spy.mock.calls.length;
+
+    // Second call: should hit cache
+    expect(jidToE164("999999@lid", { authDir })).toBe("+5550000");
+
+    // Ensure no new calls to readFileSync
+    expect(spy.mock.calls.length).toBe(callsBefore);
+
+    spy.mockRestore();
+    fs.rmSync(authDir, { recursive: true, force: true });
   });
 });
 
