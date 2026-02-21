@@ -362,6 +362,8 @@ export type GatewaySessionRow = {
   totalTokens?: number;
   model?: string;
   modelProvider?: string;
+  cost?: number;
+  costUsd?: string;
   contextTokens?: number;
 };
 

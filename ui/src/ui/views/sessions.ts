@@ -69,6 +69,15 @@ function resolveThinkLevelPatchValue(value: string, isBinary: boolean): string |
   return value;
 }
 
+function resolveCostDisplay(row: GatewaySessionRow) {
+  if (row.costUsd && row.costUsd !== "$0.00") return row.costUsd;
+  const provider = normalizeProviderId(row.modelProvider);
+  if (provider === "ollama" || provider === "local" || provider === "lm-studio") {
+    return html`<span title="Local execution" style="cursor: help;">Free 🏡</span>`;
+  }
+  return row.costUsd ?? "-";
+}
+
 export function renderSessions(props: SessionsProps) {
   const rows = props.result?.sessions ?? [];
   return html`
@@ -157,6 +166,7 @@ export function renderSessions(props: SessionsProps) {
           <div>Kind</div>
           <div>Updated</div>
           <div>Tokens</div>
+          <div>Cost</div>
           <div>Thinking</div>
           <div>Verbose</div>
           <div>Reasoning</div>
@@ -215,6 +225,7 @@ function renderRow(
       <div>${row.kind}</div>
       <div>${updated}</div>
       <div>${formatSessionTokens(row)}</div>
+      <div class="mono">${resolveCostDisplay(row)}</div>
       <div>
         <select
           .value=${thinking}

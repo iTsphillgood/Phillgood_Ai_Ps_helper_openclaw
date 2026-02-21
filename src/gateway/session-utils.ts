@@ -28,6 +28,11 @@ import {
 } from "../routing/session-key.js";
 import { normalizeSessionDeliveryFields } from "../utils/delivery-context.js";
 import {
+  estimateUsageCost,
+  formatUsd,
+  resolveModelCostConfig,
+} from "../utils/usage-format.js";
+import {
   readFirstUserMessageFromTranscript,
   readLastMessagePreviewFromTranscript,
 } from "./session-utils.fs.js";
@@ -623,6 +628,17 @@ export function listSessionsFromStore(params: {
         entry?.label ??
         originLabel;
       const deliveryFields = normalizeSessionDeliveryFields(entry);
+      const costConfig = resolveModelCostConfig({
+        provider: entry?.modelProvider,
+        model: entry?.model,
+        config: cfg,
+      });
+      const cost = estimateUsageCost({
+        usage: { input, output },
+        cost: costConfig,
+      });
+      const costUsd = formatUsd(cost);
+
       return {
         key,
         entry,
@@ -650,6 +666,8 @@ export function listSessionsFromStore(params: {
         responseUsage: entry?.responseUsage,
         modelProvider: entry?.modelProvider,
         model: entry?.model,
+        cost,
+        costUsd,
         contextTokens: entry?.contextTokens,
         deliveryContext: deliveryFields.deliveryContext,
         lastChannel: deliveryFields.lastChannel ?? entry?.lastChannel,
