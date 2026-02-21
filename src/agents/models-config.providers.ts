@@ -459,6 +459,11 @@ export async function resolveImplicitProviders(params: {
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
   if (ollamaKey) {
     providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+  } else {
+    const ollama = await buildOllamaProvider();
+    if (ollama.models && ollama.models.length > 0) {
+      providers.ollama = { ...ollama, apiKey: "ollama" };
+    }
   }
 
   return providers;
