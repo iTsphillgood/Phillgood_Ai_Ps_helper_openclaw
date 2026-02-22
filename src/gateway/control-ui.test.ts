@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { _injectControlUiConfig } from "./control-ui.js";
 import {
   buildControlUiAvatarUrl,
   normalizeControlUiBasePath,
@@ -88,5 +89,34 @@ describe("resolveAssistantAvatarUrl", () => {
         basePath: "/ui",
       }),
     ).toBe("PS");
+  });
+});
+
+describe("injectControlUiConfig", () => {
+  it("injects configuration safely", () => {
+    const html = "<html><head></head><body></body></html>";
+    const result = _injectControlUiConfig(html, {
+      basePath: "/ui",
+      assistantName: "My Assistant",
+      assistantAvatar: "avatar.png",
+    });
+    expect(result).toContain('window.__OPENCLAW_CONTROL_UI_BASE_PATH__="/ui"');
+    expect(result).toContain('window.__OPENCLAW_ASSISTANT_NAME__="My Assistant"');
+    expect(result).toContain('window.__OPENCLAW_ASSISTANT_AVATAR__="avatar.png"');
+  });
+
+  it("escapes XSS payloads in assistant name", () => {
+    const html = "<html><head></head><body></body></html>";
+    const maliciousName = '</script><script>alert("XSS")</script>';
+    const result = _injectControlUiConfig(html, {
+      basePath: "/ui",
+      assistantName: maliciousName,
+    });
+    // Should NOT contain the raw malicious payload
+    expect(result).not.toContain(maliciousName);
+    // Should contain escaped version
+    expect(result).toContain(
+      'window.__OPENCLAW_ASSISTANT_NAME__="\\u003c/script\\u003e\\u003cscript\\u003ealert(\\"XSS\\")\\u003c/script\\u003e"',
+    );
   });
 });
