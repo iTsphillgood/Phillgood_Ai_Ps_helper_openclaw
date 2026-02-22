@@ -179,15 +179,26 @@ interface ControlUiInjectionOpts {
   assistantAvatar?: string;
 }
 
-function injectControlUiConfig(html: string, opts: ControlUiInjectionOpts): string {
+function safeJsonStringify(value: unknown): string {
+  if (value === undefined) {
+    return "undefined";
+  }
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+export function _injectControlUiConfig(html: string, opts: ControlUiInjectionOpts): string {
   const { basePath, assistantName, assistantAvatar } = opts;
   const script =
     `<script>` +
-    `window.__OPENCLAW_CONTROL_UI_BASE_PATH__=${JSON.stringify(basePath)};` +
-    `window.__OPENCLAW_ASSISTANT_NAME__=${JSON.stringify(
+    `window.__OPENCLAW_CONTROL_UI_BASE_PATH__=${safeJsonStringify(basePath)};` +
+    `window.__OPENCLAW_ASSISTANT_NAME__=${safeJsonStringify(
       assistantName ?? DEFAULT_ASSISTANT_IDENTITY.name,
     )};` +
-    `window.__OPENCLAW_ASSISTANT_AVATAR__=${JSON.stringify(
+    `window.__OPENCLAW_ASSISTANT_AVATAR__=${safeJsonStringify(
       assistantAvatar ?? DEFAULT_ASSISTANT_IDENTITY.avatar,
     )};` +
     `</script>`;
@@ -227,7 +238,7 @@ function serveIndexHtml(res: ServerResponse, indexPath: string, opts: ServeIndex
   res.setHeader("Cache-Control", "no-cache");
   const raw = fs.readFileSync(indexPath, "utf8");
   res.end(
-    injectControlUiConfig(raw, {
+    _injectControlUiConfig(raw, {
       basePath,
       assistantName: identity.name,
       assistantAvatar: avatarValue,
