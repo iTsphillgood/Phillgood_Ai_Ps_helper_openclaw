@@ -30,6 +30,11 @@ const compilerProcess = spawn("pnpm", ["exec", compiler, ...watchArgs], {
   stdio: "inherit",
 });
 
+const EXPERIMENTAL_WARNING_FLAG = "--disable-warning=ExperimentalWarning";
+if (!env.NODE_OPTIONS?.includes(EXPERIMENTAL_WARNING_FLAG)) {
+  env.NODE_OPTIONS = `${env.NODE_OPTIONS || ""} ${EXPERIMENTAL_WARNING_FLAG}`.trim();
+}
+
 const nodeProcess = spawn(process.execPath, ["--watch", "openclaw.mjs", ...args], {
   cwd,
   env,
