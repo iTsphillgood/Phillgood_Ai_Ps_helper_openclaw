@@ -24,6 +24,7 @@ import type {
   SkillStatusReport,
   StatusSummary,
 } from "./types";
+import type { ChatRenderCache } from "./types/chat-types";
 import type { ChatAttachment, ChatQueueItem, CronFormState } from "./ui-types";
 import type { NostrProfileFormState } from "./views/channels.nostr-profile-form";
 
@@ -54,6 +55,7 @@ export type AppViewState = {
   chatAvatarUrl: string | null;
   chatThinkingLevel: string | null;
   chatQueue: ChatQueueItem[];
+  chatRenderCache?: { current: ChatRenderCache | null };
   nodesLoading: boolean;
   nodes: Array<Record<string, unknown>>;
   devicesLoading: boolean;

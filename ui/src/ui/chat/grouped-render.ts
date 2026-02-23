@@ -260,16 +260,43 @@ function renderGroupedMessage(
       ${
         reasoningMarkdown
           ? html`<div class="chat-thinking">${unsafeHTML(
-              toSanitizedMarkdownHtml(reasoningMarkdown),
+              getThinkingMarkdownCached(message, reasoningMarkdown),
             )}</div>`
           : nothing
       }
       ${
         markdown
-          ? html`<div class="chat-text">${unsafeHTML(toSanitizedMarkdownHtml(markdown))}</div>`
+          ? html`<div class="chat-text">${unsafeHTML(getMarkdownCached(message, markdown))}</div>`
           : nothing
       }
       ${toolCards.map((card) => renderToolCardSidebar(card, onOpenSidebar))}
     </div>
   `;
+}
+
+const markdownCache = new WeakMap<object, { text: string; html: string }>();
+const thinkingMarkdownCache = new WeakMap<object, { text: string; html: string }>();
+
+function getMarkdownCached(message: unknown, text: string): string {
+  if (typeof message === "object" && message !== null) {
+    const cached = markdownCache.get(message);
+    if (cached && cached.text === text) return cached.html;
+  }
+  const html = toSanitizedMarkdownHtml(text);
+  if (typeof message === "object" && message !== null) {
+    markdownCache.set(message, { text, html });
+  }
+  return html;
+}
+
+function getThinkingMarkdownCached(message: unknown, text: string): string {
+  if (typeof message === "object" && message !== null) {
+    const cached = thinkingMarkdownCache.get(message);
+    if (cached && cached.text === text) return cached.html;
+  }
+  const html = toSanitizedMarkdownHtml(text);
+  if (typeof message === "object" && message !== null) {
+    thinkingMarkdownCache.set(message, { text, html });
+  }
+  return html;
 }

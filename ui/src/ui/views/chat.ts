@@ -2,7 +2,7 @@ import { html, nothing } from "lit";
 import { ref } from "lit/directives/ref.js";
 import { repeat } from "lit/directives/repeat.js";
 import type { SessionsListResult } from "../types";
-import type { ChatItem, MessageGroup } from "../types/chat-types";
+import type { ChatItem, MessageGroup, ChatRenderCache } from "../types/chat-types";
 import type { ChatAttachment, ChatQueueItem } from "../ui-types";
 import {
   renderMessageGroup,
@@ -65,6 +65,7 @@ export type ChatProps = {
   onCloseSidebar?: () => void;
   onSplitRatioChange?: (ratio: number) => void;
   onChatScroll?: (event: Event) => void;
+  chatRenderCache?: { current: ChatRenderCache | null };
 };
 
 const COMPACTION_TOAST_DURATION_MS = 5000;
@@ -172,6 +173,37 @@ function renderAttachmentPreview(props: ChatProps) {
   `;
 }
 
+function buildChatItemsMemoized(props: ChatProps): Array<ChatItem | MessageGroup> {
+  const cache = props.chatRenderCache;
+  if (
+    cache?.current &&
+    cache.current.lastProps.messages === props.messages &&
+    cache.current.lastProps.toolMessages === props.toolMessages &&
+    cache.current.lastProps.stream === props.stream &&
+    cache.current.lastProps.streamStartedAt === props.streamStartedAt &&
+    cache.current.lastProps.showThinking === props.showThinking &&
+    cache.current.lastProps.sessionKey === props.sessionKey
+  ) {
+    return cache.current.items;
+  }
+
+  const items = buildChatItems(props);
+  if (cache) {
+    cache.current = {
+      items,
+      lastProps: {
+        messages: props.messages,
+        toolMessages: props.toolMessages,
+        stream: props.stream,
+        streamStartedAt: props.streamStartedAt,
+        showThinking: props.showThinking,
+        sessionKey: props.sessionKey,
+      },
+    };
+  }
+  return items;
+}
+
 export function renderChat(props: ChatProps) {
   const canCompose = props.connected;
   const isBusy = props.sending || props.stream !== null;
@@ -208,7 +240,7 @@ export function renderChat(props: ChatProps) {
           : nothing
       }
       ${repeat(
-        buildChatItems(props),
+        buildChatItemsMemoized(props),
         (item) => item.key,
         (item) => {
           if (item.kind === "reading-indicator") {
