@@ -1,4 +1,5 @@
 import type { CronJob, GatewaySessionRow, PresenceEntry } from "./types";
+import { estimateUsageCost, formatUsd, resolveModelCostConfig } from "./cost-estimator";
 import { formatAgo, formatDurationMs, formatMs } from "./format";
 
 export function formatPresenceSummary(entry: PresenceEntry): string {
@@ -23,7 +24,15 @@ export function formatSessionTokens(row: GatewaySessionRow) {
   if (row.totalTokens == null) return "n/a";
   const total = row.totalTokens ?? 0;
   const ctx = row.contextTokens ?? 0;
-  return ctx ? `${total} / ${ctx}` : String(total);
+  const tokensStr = ctx ? `${total} / ${ctx}` : String(total);
+
+  const costConfig = resolveModelCostConfig(row.model, row.modelProvider);
+  if (costConfig && row.inputTokens != null && row.outputTokens != null) {
+    const cost = estimateUsageCost(row.inputTokens, row.outputTokens, costConfig);
+    return `${tokensStr} (${formatUsd(cost)})`;
+  }
+
+  return tokensStr;
 }
 
 export function formatEventPayload(payload: unknown): string {
