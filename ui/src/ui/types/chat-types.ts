@@ -41,3 +41,15 @@ export type ToolCard = {
   args?: unknown;
   text?: string;
 };
+
+export type ChatRenderCache = {
+  items: Array<ChatItem | MessageGroup>;
+  lastProps: {
+    messages: unknown[];
+    toolMessages: unknown[];
+    stream: string | null;
+    streamStartedAt: number | null;
+    showThinking: boolean;
+    sessionKey: string;
+  };
+};
