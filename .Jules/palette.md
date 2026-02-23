@@ -1,0 +1,1 @@
+## 2026-01-30 - Local Cost Visibility\n**Learning:** Users running locally need visibility into costs for cloud models they might be using.\n**Action:** Implement client-side cost estimation for immediate feedback when backend cost data is unavailable.
