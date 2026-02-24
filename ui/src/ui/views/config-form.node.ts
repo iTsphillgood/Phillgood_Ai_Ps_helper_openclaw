@@ -2,8 +2,10 @@ import { html, nothing, type TemplateResult } from "lit";
 import type { ConfigUiHints } from "../types";
 import {
   defaultValue,
+  getModelCostHint,
   hintForPath,
   humanize,
+  isModelPath,
   isSensitivePath,
   pathKey,
   schemaType,
@@ -141,6 +143,7 @@ export function renderNode(params: {
     if (allLiterals && literals.length > 0 && literals.length <= 5) {
       // Use segmented control for small sets
       const resolvedValue = value ?? schema.default;
+      const costHint = isModelPath(path) ? getModelCostHint(resolvedValue) : undefined;
       return html`
         <div class="cfg-field">
           ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
@@ -159,6 +162,11 @@ export function renderNode(params: {
             `,
             )}
           </div>
+          ${
+            costHint
+              ? html`<div style="margin-top: 6px"><span class="chip ${costHint.type === "local" ? "chip-ok" : ""}">${costHint.text}</span></div>`
+              : nothing
+          }
         </div>
       `;
     }
@@ -200,6 +208,7 @@ export function renderNode(params: {
     const options = schema.enum;
     if (options.length <= 5) {
       const resolvedValue = value ?? schema.default;
+      const costHint = isModelPath(path) ? getModelCostHint(resolvedValue) : undefined;
       return html`
         <div class="cfg-field">
           ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
@@ -218,6 +227,11 @@ export function renderNode(params: {
             `,
             )}
           </div>
+          ${
+            costHint
+              ? html`<div style="margin-top: 6px"><span class="chip ${costHint.type === "local" ? "chip-ok" : ""}">${costHint.text}</span></div>`
+              : nothing
+          }
         </div>
       `;
     }
@@ -300,6 +314,7 @@ function renderTextInput(params: {
     hint?.placeholder ??
     (isSensitive ? "••••" : schema.default !== undefined ? `Default: ${schema.default}` : "");
   const displayValue = value ?? "";
+  const costHint = isModelPath(path) ? getModelCostHint(displayValue) : undefined;
 
   return html`
     <div class="cfg-field">
@@ -345,6 +360,11 @@ function renderTextInput(params: {
             : nothing
         }
       </div>
+      ${
+        costHint
+          ? html`<div style="margin-top: 6px"><span class="chip ${costHint.type === "local" ? "chip-ok" : ""}">${costHint.text}</span></div>`
+          : nothing
+      }
     </div>
   `;
 }
@@ -419,6 +439,7 @@ function renderSelect(params: {
     (opt) => opt === resolvedValue || String(opt) === String(resolvedValue),
   );
   const unset = "__unset__";
+  const costHint = isModelPath(path) ? getModelCostHint(resolvedValue) : undefined;
 
   return html`
     <div class="cfg-field">
@@ -440,6 +461,11 @@ function renderSelect(params: {
         `,
         )}
       </select>
+      ${
+        costHint
+          ? html`<div style="margin-top: 6px"><span class="chip ${costHint.type === "local" ? "chip-ok" : ""}">${costHint.text}</span></div>`
+          : nothing
+      }
     </div>
   `;
 }
