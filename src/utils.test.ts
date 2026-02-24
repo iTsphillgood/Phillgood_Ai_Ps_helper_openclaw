@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  _resetLidCache,
   assertWebChannel,
   CONFIG_DIR,
   ensureDir,
@@ -76,6 +77,41 @@ describe("normalizeE164 & toWhatsappJid", () => {
 });
 
 describe("jidToE164", () => {
+  afterEach(() => {
+    _resetLidCache();
+  });
+
+  it("caches reverse mapping to avoid file I/O", () => {
+    const original = fs.readFileSync;
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      // biome-ignore lint/suspicious/noExplicitAny: forwarding to native signature
+      .mockImplementation((inputPath: any, encoding?: any) => {
+        if (typeof inputPath === "string" && inputPath.endsWith("lid-mapping-99999_reverse.json")) {
+          return `"5559999"`;
+        }
+        return original(inputPath, encoding);
+      });
+
+    // First call: should hit the file system
+    expect(jidToE164("99999@lid")).toBe("+5559999");
+
+    // Second call: should hit the cache
+    expect(jidToE164("99999@lid")).toBe("+5559999");
+
+    // Verify fs.readFileSync was only called once for this file (it might be called for other things, so we check the mock calls)
+    // Actually, spy tracks all calls. We can filter or just check call count if we assume no other FS activity.
+    // Better: check that the spy was called with our specific path exactly once.
+    // Note: spy captures all calls. We check that our specific file was requested exactly once.
+    // We filter by path ending, similar to the mock implementation logic.
+    const calls = spy.mock.calls.filter((args) =>
+      String(args[0]).endsWith("lid-mapping-99999_reverse.json"),
+    );
+    expect(calls).toHaveLength(1);
+
+    spy.mockRestore();
+  });
+
   it("maps @lid using reverse mapping file", () => {
     const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-123_reverse.json");
     const original = fs.readFileSync;
