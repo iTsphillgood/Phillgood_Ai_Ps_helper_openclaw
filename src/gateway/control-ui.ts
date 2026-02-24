@@ -87,8 +87,23 @@ type ControlUiAvatarMeta = {
   avatarUrl: string | null;
 };
 
+function safeJsonStringify(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function addSecurityHeaders(res: ServerResponse) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+}
+
 function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
+  addSecurityHeaders(res);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache");
   res.end(JSON.stringify(body));
@@ -148,6 +163,7 @@ export function handleControlUiAvatarRequest(
 
   if (req.method === "HEAD") {
     res.statusCode = 200;
+    addSecurityHeaders(res);
     res.setHeader("Content-Type", contentTypeForExt(path.extname(resolved.filePath).toLowerCase()));
     res.setHeader("Cache-Control", "no-cache");
     res.end();
@@ -160,12 +176,14 @@ export function handleControlUiAvatarRequest(
 
 function respondNotFound(res: ServerResponse) {
   res.statusCode = 404;
+  addSecurityHeaders(res);
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   res.end("Not Found");
 }
 
 function serveFile(res: ServerResponse, filePath: string) {
   const ext = path.extname(filePath).toLowerCase();
+  addSecurityHeaders(res);
   res.setHeader("Content-Type", contentTypeForExt(ext));
   // Static UI should never be cached aggressively while iterating; allow the
   // browser to revalidate.
@@ -173,21 +191,21 @@ function serveFile(res: ServerResponse, filePath: string) {
   res.end(fs.readFileSync(filePath));
 }
 
-interface ControlUiInjectionOpts {
+export interface ControlUiInjectionOpts {
   basePath: string;
   assistantName?: string;
   assistantAvatar?: string;
 }
 
-function injectControlUiConfig(html: string, opts: ControlUiInjectionOpts): string {
+export function _injectControlUiConfig(html: string, opts: ControlUiInjectionOpts): string {
   const { basePath, assistantName, assistantAvatar } = opts;
   const script =
     `<script>` +
-    `window.__OPENCLAW_CONTROL_UI_BASE_PATH__=${JSON.stringify(basePath)};` +
-    `window.__OPENCLAW_ASSISTANT_NAME__=${JSON.stringify(
+    `window.__OPENCLAW_CONTROL_UI_BASE_PATH__=${safeJsonStringify(basePath)};` +
+    `window.__OPENCLAW_ASSISTANT_NAME__=${safeJsonStringify(
       assistantName ?? DEFAULT_ASSISTANT_IDENTITY.name,
     )};` +
-    `window.__OPENCLAW_ASSISTANT_AVATAR__=${JSON.stringify(
+    `window.__OPENCLAW_ASSISTANT_AVATAR__=${safeJsonStringify(
       assistantAvatar ?? DEFAULT_ASSISTANT_IDENTITY.avatar,
     )};` +
     `</script>`;
@@ -223,11 +241,12 @@ function serveIndexHtml(res: ServerResponse, indexPath: string, opts: ServeIndex
       agentId: resolvedAgentId,
       basePath,
     }) ?? identity.avatar;
+  addSecurityHeaders(res);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache");
   const raw = fs.readFileSync(indexPath, "utf8");
   res.end(
-    injectControlUiConfig(raw, {
+    _injectControlUiConfig(raw, {
       basePath,
       assistantName: identity.name,
       assistantAvatar: avatarValue,
@@ -260,6 +279,7 @@ export function handleControlUiHttpRequest(
   }
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.statusCode = 405;
+    addSecurityHeaders(res);
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Method Not Allowed");
     return true;
@@ -279,6 +299,7 @@ export function handleControlUiHttpRequest(
   if (basePath) {
     if (pathname === basePath) {
       res.statusCode = 302;
+      addSecurityHeaders(res);
       res.setHeader("Location", `${basePath}/${url.search}`);
       res.end();
       return true;
@@ -291,6 +312,7 @@ export function handleControlUiHttpRequest(
   const root = resolveControlUiRoot();
   if (!root) {
     res.statusCode = 503;
+    addSecurityHeaders(res);
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end(
       "Control UI assets not found. Build them with `pnpm ui:build` (auto-installs UI deps), or run `pnpm ui:dev` during development.",
