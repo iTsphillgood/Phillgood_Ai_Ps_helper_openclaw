@@ -89,3 +89,46 @@ export function isSensitivePath(path: Array<string | number>): boolean {
     key.endsWith("key")
   );
 }
+
+export function isModelPath(path: Array<string | number>): boolean {
+  const key = pathKey(path).toLowerCase();
+  // Check for model fields (usually end with 'model') but exclude generic 'model' properties inside arbitrary objects unless specifically targeted
+  // Also check for model ID selection in lists
+  return key.endsWith(".model") || key === "model" || key.endsWith("models.id");
+}
+
+export function getModelCostHint(
+  value: unknown,
+): { text: string; type: "local" | "cloud" } | undefined {
+  if (typeof value !== "string") return undefined;
+  const lower = value.toLowerCase();
+
+  // Local/Free prefixes
+  if (lower.startsWith("ollama/") || lower.startsWith("local/") || lower.startsWith("test/")) {
+    return { text: "Local (Free)", type: "local" };
+  }
+
+  // Known Cloud/Paid prefixes
+  const cloudPrefixes = [
+    "anthropic/",
+    "openai/",
+    "google/",
+    "mistral/",
+    "deepseek/",
+    "minimax/",
+    "moonshot/",
+    "venice/",
+    "qwen/",
+    "xiaomi/",
+    "bedrock/",
+    "github/",
+    "amazon-bedrock/",
+    "github-copilot/",
+  ];
+
+  if (cloudPrefixes.some((prefix) => lower.startsWith(prefix))) {
+    return { text: "Cloud (Paid)", type: "cloud" };
+  }
+
+  return undefined;
+}
