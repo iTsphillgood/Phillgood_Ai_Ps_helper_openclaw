@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { _injectControlUiConfig, handleControlUiHttpRequest } from "./control-ui.js";
 import {
   buildControlUiAvatarUrl,
   normalizeControlUiBasePath,
@@ -88,5 +89,57 @@ describe("resolveAssistantAvatarUrl", () => {
         basePath: "/ui",
       }),
     ).toBe("PS");
+  });
+});
+
+describe("control-ui XSS", () => {
+  it("prevents script injection in assistantName", () => {
+    const maliciousPayload = "</script><script>alert('XSS')</script>";
+    const html = "<html><head></head><body></body></html>";
+    const result = _injectControlUiConfig(html, {
+      basePath: "/",
+      assistantName: maliciousPayload,
+    });
+
+    // The malicious payload should be escaped so it doesn't break out of the script tag.
+    // If it's not escaped, the exact string will be present in the HTML, terminating the script block early.
+    expect(result).not.toContain(maliciousPayload);
+  });
+
+  it("prevents script injection in assistantAvatar", () => {
+    const maliciousPayload = "</script><script>alert('XSS')</script>";
+    const html = "<html><head></head><body></body></html>";
+    const result = _injectControlUiConfig(html, {
+      basePath: "/",
+      assistantAvatar: maliciousPayload,
+    });
+
+    expect(result).not.toContain(maliciousPayload);
+  });
+
+  it("adds security headers to responses", () => {
+    const req = {
+      url: "/ui/",
+      method: "GET",
+      headers: {},
+    } as any;
+
+    const headers: Record<string, string> = {};
+    const res = {
+      statusCode: 200,
+      setHeader: (name: string, value: string) => {
+        headers[name.toLowerCase()] = value;
+      },
+      end: () => {},
+    } as any;
+
+    // We expect it to try to serve index.html or 404, but in either case it should add headers.
+    // However, handleControlUiHttpRequest might fail to find files and return 404 or 503.
+    // Even then, it should add headers.
+    handleControlUiHttpRequest(req, res, { basePath: "/ui" });
+
+    expect(headers["x-content-type-options"]).toBe("nosniff");
+    expect(headers["x-frame-options"]).toBe("DENY");
+    expect(headers["referrer-policy"]).toBe("no-referrer");
   });
 });

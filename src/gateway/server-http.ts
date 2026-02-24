@@ -50,8 +50,15 @@ type HookDispatchers = {
   }) => string;
 };
 
+function addSecurityHeaders(res: ServerResponse) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+}
+
 function sendJson(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
+  addSecurityHeaders(res);
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.end(JSON.stringify(body));
 }
@@ -81,6 +88,7 @@ export function createHooksRequestHandler(
     const { token, fromQuery } = extractHookToken(req, url);
     if (!token || token !== hooksConfig.token) {
       res.statusCode = 401;
+      addSecurityHeaders(res);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Unauthorized");
       return true;
@@ -96,6 +104,7 @@ export function createHooksRequestHandler(
     if (req.method !== "POST") {
       res.statusCode = 405;
       res.setHeader("Allow", "POST");
+      addSecurityHeaders(res);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Method Not Allowed");
       return true;
@@ -104,6 +113,7 @@ export function createHooksRequestHandler(
     const subPath = url.pathname.slice(basePath.length).replace(/^\/+/, "");
     if (!subPath) {
       res.statusCode = 404;
+      addSecurityHeaders(res);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Not Found");
       return true;
@@ -156,6 +166,7 @@ export function createHooksRequestHandler(
           }
           if (mapped.action === null) {
             res.statusCode = 204;
+            addSecurityHeaders(res);
             res.end();
             return true;
           }
@@ -196,6 +207,7 @@ export function createHooksRequestHandler(
     }
 
     res.statusCode = 404;
+    addSecurityHeaders(res);
     res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.end("Not Found");
     return true;
@@ -308,10 +320,12 @@ export function createGatewayHttpServer(opts: {
       }
 
       res.statusCode = 404;
+      addSecurityHeaders(res);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Not Found");
     } catch {
       res.statusCode = 500;
+      addSecurityHeaders(res);
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       res.end("Internal Server Error");
     }
