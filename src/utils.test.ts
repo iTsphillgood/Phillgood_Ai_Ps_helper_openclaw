@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, afterEach } from "vitest";
 import {
   assertWebChannel,
+  _resetLidCache,
   CONFIG_DIR,
   ensureDir,
   jidToE164,
@@ -76,6 +77,10 @@ describe("normalizeE164 & toWhatsappJid", () => {
 });
 
 describe("jidToE164", () => {
+  afterEach(() => {
+    _resetLidCache();
+  });
+
   it("maps @lid using reverse mapping file", () => {
     const mappingPath = path.join(CONFIG_DIR, "credentials", "lid-mapping-123_reverse.json");
     const original = fs.readFileSync;
@@ -120,6 +125,40 @@ describe("jidToE164", () => {
     expect(jidToE164("321@lid", { lidMappingDirs: [first, second] })).toBe("+123321");
     fs.rmSync(first, { recursive: true, force: true });
     fs.rmSync(second, { recursive: true, force: true });
+  });
+
+  it("caches reverse mapping lookup results", () => {
+    const lid = "999";
+    const jid = `${lid}@lid`;
+    const expected = "+999000";
+    // We mock readFileSync, so the path just needs to match what the code looks for
+    const mappingPath = path.join(CONFIG_DIR, "credentials", `lid-mapping-${lid}_reverse.json`);
+
+    const original = fs.readFileSync;
+    let readCount = 0;
+
+    const spy = vi
+      .spyOn(fs, "readFileSync")
+      // biome-ignore lint/suspicious/noExplicitAny: forwarding to native signature
+      .mockImplementation((pathArg: any, encoding?: any) => {
+        if (pathArg === mappingPath) {
+          readCount++;
+          return JSON.stringify(expected);
+        }
+        return original(pathArg, encoding);
+      });
+
+    try {
+      // First call - should trigger read
+      expect(jidToE164(jid)).toBe(expected);
+      expect(readCount).toBe(1);
+
+      // Second call - should use cache
+      expect(jidToE164(jid)).toBe(expected);
+      expect(readCount).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
