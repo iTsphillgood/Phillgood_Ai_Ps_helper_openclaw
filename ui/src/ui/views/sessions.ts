@@ -3,6 +3,7 @@ import type { GatewaySessionRow, SessionsListResult } from "../types";
 import { formatAgo } from "../format";
 import { pathForTab } from "../navigation";
 import { formatSessionTokens } from "../presenter";
+import { estimateSessionCost } from "../cost-estimator";
 
 export type SessionsProps = {
   loading: boolean;
@@ -151,12 +152,13 @@ export function renderSessions(props: SessionsProps) {
       </div>
 
       <div class="table" style="margin-top: 16px;">
-        <div class="table-head">
+        <div class="table-head sessions-grid">
           <div>Key</div>
           <div>Label</div>
           <div>Kind</div>
           <div>Updated</div>
           <div>Tokens</div>
+          <div>Est. Cost</div>
           <div>Thinking</div>
           <div>Verbose</div>
           <div>Reasoning</div>
@@ -197,7 +199,7 @@ function renderRow(
     : null;
 
   return html`
-    <div class="table-row">
+    <div class="table-row sessions-grid">
       <div class="mono">${
         canLink ? html`<a href=${chatUrl} class="session-link">${displayName}</a>` : displayName
       }</div>
@@ -215,6 +217,7 @@ function renderRow(
       <div>${row.kind}</div>
       <div>${updated}</div>
       <div>${formatSessionTokens(row)}</div>
+      <div class="cost-cell">${estimateSessionCost(row)}</div>
       <div>
         <select
           .value=${thinking}
