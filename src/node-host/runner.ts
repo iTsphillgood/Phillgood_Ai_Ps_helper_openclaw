@@ -18,6 +18,7 @@ import {
   analyzeArgvCommand,
   evaluateExecAllowlist,
   evaluateShellAllowlist,
+  type ExecAllowlistAnalysis,
   requiresExecApproval,
   normalizeExecApprovals,
   recordAllowlistUse,
@@ -30,8 +31,6 @@ import {
   type ExecAsk,
   type ExecSecurity,
   type ExecApprovalsFile,
-  type ExecAllowlistEntry,
-  type ExecCommandSegment,
 } from "../infra/exec-approvals.js";
 import {
   requestExecHostViaSocket,
@@ -548,6 +547,8 @@ async function runViaMacAppExecHost(params: {
   });
 }
 
+export const _handleInvoke = handleInvoke;
+
 export async function runNodeHost(opts: NodeHostRunOptions): Promise<void> {
   const config = await ensureNodeHostConfig();
   const nodeId = opts.nodeId?.trim() || config.nodeId;
@@ -893,12 +894,22 @@ async function handleInvoke(
   const env = sanitizeEnv(params.env ?? undefined);
   const safeBins = resolveSafeBins(agentExec?.safeBins ?? cfg.tools?.exec?.safeBins);
   const bins = autoAllowSkills ? await skillBins.current() : new Set<string>();
-  let analysisOk = false;
-  let allowlistMatches: ExecAllowlistEntry[] = [];
-  let allowlistSatisfied = false;
-  let segments: ExecCommandSegment[] = [];
+
+  // Always analyze argv for runCommand safety (fallback execution path)
+  const argvAnalysis = analyzeArgvCommand({ argv, cwd: params.cwd ?? undefined, env });
+  const argvEval = evaluateExecAllowlist({
+    analysis: argvAnalysis,
+    allowlist: approvals.allowlist,
+    safeBins,
+    cwd: params.cwd ?? undefined,
+    skillBins: bins,
+    autoAllowSkills,
+  });
+
+  // Analyze rawCommand if provided (for Mac App or shell features if supported later)
+  let rawEval: ExecAllowlistAnalysis | null = null;
   if (rawCommand) {
-    const allowlistEval = evaluateShellAllowlist({
+    rawEval = evaluateShellAllowlist({
       command: rawCommand,
       allowlist: approvals.allowlist,
       safeBins,
@@ -907,29 +918,26 @@ async function handleInvoke(
       skillBins: bins,
       autoAllowSkills,
     });
-    analysisOk = allowlistEval.analysisOk;
-    allowlistMatches = allowlistEval.allowlistMatches;
-    allowlistSatisfied =
-      security === "allowlist" && analysisOk ? allowlistEval.allowlistSatisfied : false;
-    segments = allowlistEval.segments;
-  } else {
-    const analysis = analyzeArgvCommand({ argv, cwd: params.cwd ?? undefined, env });
-    const allowlistEval = evaluateExecAllowlist({
-      analysis,
-      allowlist: approvals.allowlist,
-      safeBins,
-      cwd: params.cwd ?? undefined,
-      skillBins: bins,
-      autoAllowSkills,
-    });
-    analysisOk = analysis.ok;
-    allowlistMatches = allowlistEval.allowlistMatches;
-    allowlistSatisfied =
-      security === "allowlist" && analysisOk ? allowlistEval.allowlistSatisfied : false;
-    segments = analysis.segments;
   }
 
+  // Use argv results by default (for runCommand)
+  let analysisOk = argvAnalysis.ok;
+  let allowlistSatisfied =
+    security === "allowlist" && analysisOk ? argvEval.allowlistSatisfied : false;
+  let allowlistMatches = argvEval.allowlistMatches;
+  let segments = argvAnalysis.segments;
+
   const useMacAppExec = process.platform === "darwin";
+
+  // Use rawCommand results ONLY for Mac App path (initial check)
+  if (useMacAppExec && rawEval && rawEval.analysisOk) {
+    analysisOk = rawEval.analysisOk;
+    allowlistSatisfied =
+      security === "allowlist" && analysisOk ? rawEval.allowlistSatisfied : false;
+    allowlistMatches = rawEval.allowlistMatches;
+    segments = rawEval.segments;
+  }
+
   if (useMacAppExec) {
     const approvalDecision =
       params.approvalDecision === "allow-once" || params.approvalDecision === "allow-always"
@@ -1089,6 +1097,35 @@ async function handleInvoke(
       error: { code: "UNAVAILABLE", message: "SYSTEM_RUN_DENIED: allowlist miss" },
     });
     return;
+  }
+
+  // If we fell back from Mac App execution (or didn't use it), but used rawEval for checks,
+  // we MUST verify argvEval results before proceeding with runCommand.
+  if (useMacAppExec && rawCommand && security === "allowlist") {
+    const argvSatisfied = argvAnalysis.ok && argvEval.allowlistSatisfied;
+    if (!argvSatisfied && !approvedByAsk) {
+      await sendNodeEvent(
+        client,
+        "exec.denied",
+        buildExecEventPayload({
+          sessionKey,
+          runId,
+          host: "node",
+          command: cmdText,
+          reason: "allowlist-miss",
+        }),
+      );
+      await sendInvokeResult(client, frame, {
+        ok: false,
+        error: { code: "UNAVAILABLE", message: "SYSTEM_RUN_DENIED: allowlist miss (fallback)" },
+      });
+      return;
+    }
+    // If successful, update matches/segments for recording usage to reflect argv execution
+    if (argvEval.allowlistMatches.length > 0) {
+      allowlistMatches = argvEval.allowlistMatches;
+    }
+    segments = argvAnalysis.segments;
   }
 
   if (allowlistMatches.length > 0) {
