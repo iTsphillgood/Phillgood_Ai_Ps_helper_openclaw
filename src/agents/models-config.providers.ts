@@ -385,15 +385,6 @@ async function buildVeniceProvider(): Promise<ProviderConfig> {
   };
 }
 
-async function buildOllamaProvider(): Promise<ProviderConfig> {
-  const models = await discoverOllamaModels();
-  return {
-    baseUrl: OLLAMA_BASE_URL,
-    api: "openai-completions",
-    models,
-  };
-}
-
 export async function resolveImplicitProviders(params: {
   agentDir: string;
 }): Promise<ModelsConfig["providers"]> {
@@ -453,12 +444,26 @@ export async function resolveImplicitProviders(params: {
     providers.xiaomi = { ...buildXiaomiProvider(), apiKey: xiaomiKey };
   }
 
-  // Ollama provider - only add if explicitly configured
+  // Ollama provider - only add if explicitly configured or running locally
+  let ollamaModels: ModelDefinitionConfig[] = [];
+  try {
+    ollamaModels = await discoverOllamaModels();
+  } catch {
+    // Ignore discovery errors
+  }
+
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
+
+  if (ollamaKey || ollamaModels.length > 0) {
+    const effectiveKey = ollamaKey ?? "ollama";
+    providers.ollama = {
+      baseUrl: OLLAMA_BASE_URL,
+      api: "openai-completions",
+      models: ollamaModels,
+      apiKey: effectiveKey,
+    };
   }
 
   return providers;
