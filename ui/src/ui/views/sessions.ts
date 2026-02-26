@@ -176,7 +176,7 @@ export function renderSessions(props: SessionsProps) {
   `;
 }
 
-function renderRow(
+export function renderRow(
   row: GatewaySessionRow,
   basePath: string,
   onPatch: SessionsProps["onPatch"],
@@ -206,6 +206,7 @@ function renderRow(
           .value=${row.label ?? ""}
           ?disabled=${disabled}
           placeholder="(optional)"
+          aria-label="Session label"
           @change=${(e: Event) => {
             const value = (e.target as HTMLInputElement).value.trim();
             onPatch(row.key, { label: value || null });
@@ -219,6 +220,7 @@ function renderRow(
         <select
           .value=${thinking}
           ?disabled=${disabled}
+          aria-label="Thinking level"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, {
@@ -233,6 +235,7 @@ function renderRow(
         <select
           .value=${verbose}
           ?disabled=${disabled}
+          aria-label="Verbose level"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, { verboseLevel: value || null });
@@ -247,6 +250,7 @@ function renderRow(
         <select
           .value=${reasoning}
           ?disabled=${disabled}
+          aria-label="Reasoning level"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, { reasoningLevel: value || null });
