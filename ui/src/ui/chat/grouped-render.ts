@@ -10,7 +10,7 @@ import {
   formatReasoningMarkdown,
 } from "./message-extract";
 import { isToolResultMessage, normalizeRoleForGrouping } from "./message-normalizer";
-import { extractToolCards, renderToolCardSidebar } from "./tool-cards";
+import { extractToolCardsCached, renderToolCardSidebar } from "./tool-cards";
 
 type ImageBlock = {
   url: string;
@@ -225,7 +225,7 @@ function renderGroupedMessage(
     typeof m.toolCallId === "string" ||
     typeof m.tool_call_id === "string";
 
-  const toolCards = extractToolCards(message);
+  const toolCards = extractToolCardsCached(message);
   const hasToolCards = toolCards.length > 0;
   const images = extractImages(message);
   const hasImages = images.length > 0;
