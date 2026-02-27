@@ -206,6 +206,7 @@ function renderRow(
           .value=${row.label ?? ""}
           ?disabled=${disabled}
           placeholder="(optional)"
+          aria-label="Edit label for ${displayName}"
           @change=${(e: Event) => {
             const value = (e.target as HTMLInputElement).value.trim();
             onPatch(row.key, { label: value || null });
@@ -219,6 +220,7 @@ function renderRow(
         <select
           .value=${thinking}
           ?disabled=${disabled}
+          aria-label="Thinking level for ${displayName}"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, {
@@ -233,6 +235,7 @@ function renderRow(
         <select
           .value=${verbose}
           ?disabled=${disabled}
+          aria-label="Verbose level for ${displayName}"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, { verboseLevel: value || null });
@@ -247,6 +250,7 @@ function renderRow(
         <select
           .value=${reasoning}
           ?disabled=${disabled}
+          aria-label="Reasoning level for ${displayName}"
           @change=${(e: Event) => {
             const value = (e.target as HTMLSelectElement).value;
             onPatch(row.key, { reasoningLevel: value || null });
@@ -258,7 +262,7 @@ function renderRow(
         </select>
       </div>
       <div>
-        <button class="btn danger" ?disabled=${disabled} @click=${() => onDelete(row.key)}>
+        <button class="btn danger" ?disabled=${disabled} aria-label="Delete session ${displayName}" @click=${() => onDelete(row.key)}>
           Delete
         </button>
       </div>
