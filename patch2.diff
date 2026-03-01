@@ -1,0 +1,20 @@
+--- ui/src/ui/chat/grouped-render.ts
++++ ui/src/ui/chat/grouped-render.ts
+@@ -8,7 +8,7 @@
+   formatReasoningMarkdown,
+ } from "./message-extract";
+ import { isToolResultMessage, normalizeRoleForGrouping } from "./message-normalizer";
+-import { extractToolCards, renderToolCardSidebar } from "./tool-cards";
++import { extractToolCardsCached, renderToolCardSidebar } from "./tool-cards";
+
+ type ImageBlock = {
+   url: string;
+@@ -225,7 +225,7 @@
+     typeof m.toolCallId === "string" ||
+     typeof m.tool_call_id === "string";
+
+-  const toolCards = extractToolCards(message);
++  const toolCards = extractToolCardsCached(message);
+   const hasToolCards = toolCards.length > 0;
+   const images = extractImages(message);
+   const hasImages = images.length > 0;

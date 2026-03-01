@@ -1,0 +1,27 @@
+--- ui/src/ui/chat/tool-cards.ts
++++ ui/src/ui/chat/tool-cards.ts
+@@ -8,6 +8,8 @@
+ import { isToolResultMessage } from "./message-normalizer";
+ import { formatToolOutputForSidebar, getTruncatedPreview } from "./tool-helpers";
+
++const toolCardsCache = new WeakMap<object, ToolCard[]>();
++
+ export function extractToolCards(message: unknown): ToolCard[] {
+   const m = message as Record<string, unknown>;
+   const content = normalizeContent(m.content);
+@@ -41,6 +43,15 @@
+   return cards;
+ }
+
++export function extractToolCardsCached(message: unknown): ToolCard[] {
++  if (!message || typeof message !== "object") return extractToolCards(message);
++  const obj = message as object;
++  if (toolCardsCache.has(obj)) return toolCardsCache.get(obj)!;
++  const value = extractToolCards(message);
++  toolCardsCache.set(obj, value);
++  return value;
++}
++
+ export function renderToolCardSidebar(card: ToolCard, onOpenSidebar?: (content: string) => void) {
+   const display = resolveToolDisplay({ name: card.name, args: card.args });
+   const detail = formatToolDetail(display);
