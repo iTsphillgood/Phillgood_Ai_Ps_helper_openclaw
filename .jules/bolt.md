@@ -1,0 +1,3 @@
+## 2025-03-01 - [Cache tool cards extraction]
+**Learning:** `extractToolCards` was being called without caching, potentially causing unnecessary work on re-renders, given the complex extraction logic. While other extract functions in `ui/src/ui/chat/message-extract.ts` like `extractText` are cached (e.g. `extractTextCached`), `extractToolCards` was not. The app uses `WeakMap` keyed by the message object to cache derived data, relying on the stability of message object references.
+**Action:** Implemented `extractToolCardsCached` using a `WeakMap` in `ui/src/ui/chat/tool-cards.ts` to cache the extraction results, and updated `grouped-render.ts` to use it.

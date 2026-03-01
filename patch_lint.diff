@@ -1,0 +1,11 @@
+--- src/agents/auth-profiles/oauth.ts
++++ src/agents/auth-profiles/oauth.ts
+@@ -20,7 +20,7 @@
+ export type OAuthProvider = (typeof OAUTH_PROVIDER_IDS) extends Set<infer T> ? T : never;
+
+ const isOAuthProvider = (provider: string): provider is OAuthProvider =>
+-  OAUTH_PROVIDER_IDS.has(provider as OAuthProvider);
++  OAUTH_PROVIDER_IDS.has(provider as any);
+
+ export function isOauthModel(modelId: string, customEndpoints: CustomEndpoint[] = []) {
+   const isCustomEndpoint = customEndpoints.some((ep) => modelId.startsWith(ep.prefix));
