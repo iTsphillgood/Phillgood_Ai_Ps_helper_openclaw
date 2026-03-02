@@ -4,7 +4,7 @@ import {
   defaultValue,
   hintForPath,
   humanize,
-  isSensitivePath,
+  isSensitivePath, getModelCostHint, isModelPath,
   pathKey,
   schemaType,
   type JsonSchema,
@@ -301,9 +301,12 @@ function renderTextInput(params: {
     (isSensitive ? "••••" : schema.default !== undefined ? `Default: ${schema.default}` : "");
   const displayValue = value ?? "";
 
+  const isModel = isModelPath(path);
+  const costHint = isModel && displayValue ? getModelCostHint(displayValue as string) : null;
+
   return html`
     <div class="cfg-field">
-      ${showLabel ? html`<label class="cfg-field__label">${label}</label>` : nothing}
+      ${showLabel ? html`<label class="cfg-field__label">${label} ${costHint ? html`<span class="chip ${costHint === "Local" ? "chip-ok" : "chip-warn"}">${costHint}</span>` : nothing}</label>` : nothing}
       ${help ? html`<div class="cfg-field__help">${help}</div>` : nothing}
       <div class="cfg-input-wrap">
         <input

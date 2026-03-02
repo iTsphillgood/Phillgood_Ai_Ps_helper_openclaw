@@ -125,6 +125,7 @@ export function renderChatControls(state: AppViewState) {
           state.resetToolStream();
           void refreshChat(state as unknown as Parameters<typeof refreshChat>[0]);
         }}
+        aria-label="Refresh chat data"
         title="Refresh chat data"
       >
         ${refreshIcon}
@@ -141,6 +142,11 @@ export function renderChatControls(state: AppViewState) {
           });
         }}
         aria-pressed=${showThinking}
+        aria-label=${
+          disableThinkingToggle
+            ? "Disabled during onboarding"
+            : "Toggle assistant thinking/working output"
+        }
         title=${
           disableThinkingToggle
             ? "Disabled during onboarding"
@@ -160,6 +166,11 @@ export function renderChatControls(state: AppViewState) {
           });
         }}
         aria-pressed=${focusActive}
+        aria-label=${
+          disableFocusToggle
+            ? "Disabled during onboarding"
+            : "Toggle focus mode (hide sidebar + page header)"
+        }
         title=${
           disableFocusToggle
             ? "Disabled during onboarding"
