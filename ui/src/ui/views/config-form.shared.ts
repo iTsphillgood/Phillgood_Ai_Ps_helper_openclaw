@@ -89,3 +89,17 @@ export function isSensitivePath(path: Array<string | number>): boolean {
     key.endsWith("key")
   );
 }
+
+export function isModelPath(path: Array<string | number>): boolean {
+  const key = pathKey(path).toLowerCase();
+  return key.includes("model");
+}
+
+export function getModelCostHint(model: string | undefined | null): "Local" | "Cloud" | null {
+  if (!model) return null;
+  const lower = String(model).toLowerCase();
+  if (lower.includes("llama") || lower.includes("ollama") || lower.includes("local") || lower.includes("mlx")) {
+    return "Local";
+  }
+  return "Cloud";
+}
