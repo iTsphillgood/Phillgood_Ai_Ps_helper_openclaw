@@ -109,7 +109,21 @@ function resolveLidMappingDirs(opts?: JidToE164Options): string[] {
   return [...dirs];
 }
 
+const lidReverseMappingCache = new Map<string, string>();
+
+/**
+ * Resets the LID reverse mapping cache.
+ * Used for testing purposes.
+ */
+export function _resetLidCache(): void {
+  lidReverseMappingCache.clear();
+}
+
 function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | null {
+  if (lidReverseMappingCache.has(lid)) {
+    return lidReverseMappingCache.get(lid)!;
+  }
+
   const mappingFilename = `lid-mapping-${lid}_reverse.json`;
   const mappingDirs = resolveLidMappingDirs(opts);
   for (const dir of mappingDirs) {
@@ -120,7 +134,9 @@ function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | n
       if (phone === null || phone === undefined) {
         continue;
       }
-      return normalizeE164(String(phone));
+      const normalized = normalizeE164(String(phone));
+      lidReverseMappingCache.set(lid, normalized);
+      return normalized;
     } catch {
       // Try the next location.
     }
