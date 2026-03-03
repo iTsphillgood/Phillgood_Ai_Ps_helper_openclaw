@@ -480,7 +480,7 @@ export async function readTailscaleWhoisIdentity(
   const errorTtlMs = opts?.errorTtlMs ?? 5_000;
   try {
     const tailscaleBin = await getTailscaleBinary();
-    const { stdout } = await exec(tailscaleBin, ["whois", "--json", normalized], {
+    const { stdout } = await exec(tailscaleBin, ["whois", "--json", "--", normalized], {
       timeoutMs: opts?.timeoutMs ?? 5_000,
       maxBuffer: 200_000,
     });
