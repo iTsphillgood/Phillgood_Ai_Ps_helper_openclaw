@@ -457,9 +457,8 @@ export async function resolveImplicitProviders(params: {
   const ollamaKey =
     resolveEnvApiKeyVarName("ollama") ??
     resolveApiKeyFromProfiles({ provider: "ollama", store: authStore });
-  if (ollamaKey) {
-    providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey };
-  }
+  // Always add ollama provider, even if key is missing, using a dummy key if needed
+  providers.ollama = { ...(await buildOllamaProvider()), apiKey: ollamaKey || "dummy-ollama-key" };
 
   return providers;
 }
