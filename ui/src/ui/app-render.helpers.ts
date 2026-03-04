@@ -126,6 +126,7 @@ export function renderChatControls(state: AppViewState) {
           void refreshChat(state as unknown as Parameters<typeof refreshChat>[0]);
         }}
         title="Refresh chat data"
+        aria-label="Refresh chat data"
       >
         ${refreshIcon}
       </button>
@@ -146,6 +147,11 @@ export function renderChatControls(state: AppViewState) {
             ? "Disabled during onboarding"
             : "Toggle assistant thinking/working output"
         }
+        aria-label=${
+          disableThinkingToggle
+            ? "Disabled during onboarding"
+            : "Toggle assistant thinking/working output"
+        }
       >
         ${icons.brain}
       </button>
@@ -161,6 +167,11 @@ export function renderChatControls(state: AppViewState) {
         }}
         aria-pressed=${focusActive}
         title=${
+          disableFocusToggle
+            ? "Disabled during onboarding"
+            : "Toggle focus mode (hide sidebar + page header)"
+        }
+        aria-label=${
           disableFocusToggle
             ? "Disabled during onboarding"
             : "Toggle focus mode (hide sidebar + page header)"
