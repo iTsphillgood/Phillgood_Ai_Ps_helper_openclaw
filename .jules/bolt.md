@@ -1,0 +1,3 @@
+## 2024-05-24 - Lit Component Extraction Caching
+**Learning:** In Lit components handling chat rendering (`grouped-render.ts`), derived data arrays generated from message objects (like tool cards and images) shouldn't be extracted freshly on every re-render. Since message object references from the backend/store are stable but Lit re-renders frequently, this causes unnecessary recalculation and garbage collection for arrays.
+**Action:** Use `WeakMap` with the message object as the key to memoize extractions that return arrays (like `extractToolCardsCached` and `extractImagesCached`) mirroring how `extractTextCached` was previously implemented.
