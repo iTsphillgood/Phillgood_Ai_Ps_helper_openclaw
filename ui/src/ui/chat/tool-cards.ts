@@ -7,6 +7,17 @@ import { extractTextCached } from "./message-extract";
 import { isToolResultMessage } from "./message-normalizer";
 import { formatToolOutputForSidebar, getTruncatedPreview } from "./tool-helpers";
 
+const toolCardsCache = new WeakMap<object, ToolCard[]>();
+
+export function extractToolCardsCached(message: unknown): ToolCard[] {
+  if (!message || typeof message !== "object") return extractToolCards(message);
+  const obj = message as object;
+  if (toolCardsCache.has(obj)) return toolCardsCache.get(obj) ?? [];
+  const value = extractToolCards(message);
+  toolCardsCache.set(obj, value);
+  return value;
+}
+
 export function extractToolCards(message: unknown): ToolCard[] {
   const m = message as Record<string, unknown>;
   const content = normalizeContent(m.content);
