@@ -6,13 +6,9 @@ export function validateLineSignature(
   channelSecret: string,
 ): boolean {
   const hash = crypto.createHmac("SHA256", channelSecret).update(body).digest("base64");
-  const hashBuffer = Buffer.from(hash);
-  const signatureBuffer = Buffer.from(signature);
 
-  // Use constant-time comparison to prevent timing attacks.
-  if (hashBuffer.length !== signatureBuffer.length) {
-    return false;
-  }
+  const hashA = crypto.createHash("sha256").update(hash).digest();
+  const hashB = crypto.createHash("sha256").update(signature).digest();
 
-  return crypto.timingSafeEqual(hashBuffer, signatureBuffer);
+  return crypto.timingSafeEqual(hashA, hashB) && hash.length === signature.length;
 }
