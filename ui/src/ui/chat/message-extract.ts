@@ -16,16 +16,28 @@ const ENVELOPE_CHANNELS = [
   "BlueBubbles",
 ];
 
+const ENVELOPE_CHANNELS_PREFIXES = ENVELOPE_CHANNELS.map((c) => `${c} `);
+const DATE_REGEX_1 = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z\b/;
+const DATE_REGEX_2 = /\d{4}-\d{2}-\d{2} \d{2}:\d{2}\b/;
+
 const textCache = new WeakMap<object, string | null>();
 const thinkingCache = new WeakMap<object, string | null>();
 
 function looksLikeEnvelopeHeader(header: string): boolean {
-  if (/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z\b/.test(header)) return true;
-  if (/\d{4}-\d{2}-\d{2} \d{2}:\d{2}\b/.test(header)) return true;
-  return ENVELOPE_CHANNELS.some((label) => header.startsWith(`${label} `));
+  for (let i = 0; i < ENVELOPE_CHANNELS_PREFIXES.length; i++) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    if (header.startsWith(ENVELOPE_CHANNELS_PREFIXES[i]!)) return true;
+  }
+
+  if (DATE_REGEX_1.test(header) || DATE_REGEX_2.test(header)) return true;
+
+  return false;
 }
 
 export function stripEnvelope(text: string): string {
+  // fast path for non-envelope text
+  if (!text.startsWith("[")) return text;
+
   const match = text.match(ENVELOPE_PREFIX);
   if (!match) return text;
   const header = match[1] ?? "";
@@ -42,16 +54,20 @@ export function extractText(message: unknown): string | null {
     return processed;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
-    if (parts.length > 0) {
-      const joined = parts.join("\n");
-      const processed = role === "assistant" ? stripThinkingTags(joined) : stripEnvelope(joined);
+    let result = "";
+    let first = true;
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        if (!first) {
+          result += "\n";
+        }
+        result += item.text;
+        first = false;
+      }
+    }
+    if (!first) {
+      const processed = role === "assistant" ? stripThinkingTags(result) : stripEnvelope(result);
       return processed;
     }
   }
@@ -74,26 +90,44 @@ export function extractTextCached(message: unknown): string | null {
 export function extractThinking(message: unknown): string | null {
   const m = message as Record<string, unknown>;
   const content = m.content;
-  const parts: string[] = [];
+
   if (Array.isArray(content)) {
-    for (const p of content) {
-      const item = p as Record<string, unknown>;
-      if (item.type === "thinking" && typeof item.thinking === "string") {
+    let result = "";
+    let first = true;
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "thinking" && typeof item.thinking === "string") {
         const cleaned = item.thinking.trim();
-        if (cleaned) parts.push(cleaned);
+        if (cleaned) {
+          if (!first) result += "\n";
+          result += cleaned;
+          first = false;
+        }
       }
     }
+    if (!first) return result;
   }
-  if (parts.length > 0) return parts.join("\n");
 
   // Back-compat: older logs may still have <think> tags inside text blocks.
   const rawText = extractRawText(message);
   if (!rawText) return null;
+
   const matches = [
     ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
   ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
-  return extracted.length > 0 ? extracted.join("\n") : null;
+  let result = "";
+  let first = true;
+  for (let i = 0; i < matches.length; i++) {
+    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+    const cleaned = (matches[i]![1] ?? "").trim();
+    if (cleaned) {
+      if (!first) result += "\n";
+      result += cleaned;
+      first = false;
+    }
+  }
+
+  return first ? null : result;
 }
 
 export function extractThinkingCached(message: unknown): string | null {
@@ -109,16 +143,21 @@ export function extractRawText(message: unknown): string | null {
   const m = message as Record<string, unknown>;
   const content = m.content;
   if (typeof content === "string") return content;
+
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
-    if (parts.length > 0) return parts.join("\n");
+    let result = "";
+    let first = true;
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        if (!first) result += "\n";
+        result += item.text;
+        first = false;
+      }
+    }
+    if (!first) return result;
   }
+
   if (typeof m.text === "string") return m.text;
   return null;
 }
