@@ -1,0 +1,4 @@
+## 2024-03-24 - [Fix Early Return Timing Attack in String Comparison]
+**Vulnerability:** Several places in the codebase were using `if (a.length !== b.length) return false` before calling `crypto.timingSafeEqual()` to compare strings like tokens, signatures, or HMACs. This allows timing attacks to discover the length of the expected string.
+**Learning:** Comparing sensitive strings of different lengths by returning early leaks the length. While some functions tried to mitigate this by doing a dummy `crypto.timingSafeEqual(Buffer.from(a), Buffer.from(a))` before returning false, that's not fully secure.
+**Prevention:** Before comparing sensitive strings that might be of different lengths using `crypto.timingSafeEqual`, either hash both strings first using SHA-256 (which guarantees identical lengths) or pad/compare in a truly constant-time way.
