@@ -20,6 +20,7 @@ const OAUTH_PROVIDER_IDS = new Set<OAuthProvider>(
 );
 
 const isOAuthProvider = (provider: string): provider is OAuthProvider =>
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
   OAUTH_PROVIDER_IDS.has(provider as OAuthProvider);
 
 const resolveOAuthProvider = (provider: string): OAuthProvider | null =>
