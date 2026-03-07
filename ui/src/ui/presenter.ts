@@ -19,11 +19,25 @@ export function formatNextRun(ms?: number | null) {
   return `${formatMs(ms)} (${formatAgo(ms)})`;
 }
 
+function formatTokenCount(value?: number): string {
+  if (value === undefined || !Number.isFinite(value)) {
+    return "0";
+  }
+  const safe = Math.max(0, value);
+  if (safe >= 1_000_000) {
+    return `${(safe / 1_000_000).toFixed(1)}m`;
+  }
+  if (safe >= 1_000) {
+    return `${(safe / 1_000).toFixed(safe >= 10_000 ? 0 : 1)}k`;
+  }
+  return String(Math.round(safe));
+}
+
 export function formatSessionTokens(row: GatewaySessionRow) {
   if (row.totalTokens == null) return "n/a";
   const total = row.totalTokens ?? 0;
   const ctx = row.contextTokens ?? 0;
-  return ctx ? `${total} / ${ctx}` : String(total);
+  return ctx ? `${formatTokenCount(total)} / ${formatTokenCount(ctx)}` : formatTokenCount(total);
 }
 
 export function formatEventPayload(payload: unknown): string {
