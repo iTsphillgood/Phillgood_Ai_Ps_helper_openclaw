@@ -76,8 +76,16 @@ describe("models-config", () => {
           agentDir,
         );
 
-        await expect(fs.stat(path.join(agentDir, "models.json"))).rejects.toThrow();
-        expect(result.wrote).toBe(false);
+        // Ollama gets injected by default now, so it will write.
+        // But we expect Copilot, etc. to not be there.
+        const modelPath = path.join(agentDir, "models.json");
+        const raw = await fs.readFile(modelPath, "utf8");
+        const parsed = JSON.parse(raw) as {
+          providers: Record<string, unknown>;
+        };
+
+        expect(parsed.providers["github-copilot"]).toBeUndefined();
+        expect(parsed.providers.minimax).toBeUndefined();
       } finally {
         if (previous === undefined) {
           delete process.env.COPILOT_GITHUB_TOKEN;
