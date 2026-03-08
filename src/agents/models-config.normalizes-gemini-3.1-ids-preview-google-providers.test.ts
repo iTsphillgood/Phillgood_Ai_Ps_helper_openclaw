@@ -43,7 +43,7 @@ describe("models-config", () => {
     process.env.HOME = previousHome;
   });
 
-  it("normalizes gemini 3 ids to preview for google providers", async () => {
+  it("normalizes gemini 3.1 ids to preview for google providers", async () => {
     await withTempHome(async () => {
       vi.resetModules();
       const { ensureOpenClawModelsJson } = await import("./models-config.js");
@@ -58,8 +58,8 @@ describe("models-config", () => {
               api: "google-generative-ai",
               models: [
                 {
-                  id: "gemini-3-pro",
-                  name: "Gemini 3 Pro",
+                  id: "gemini-3.1-pro",
+                  name: "Gemini 3.1 Pro",
                   api: "google-generative-ai",
                   reasoning: true,
                   input: ["text", "image"],
@@ -68,8 +68,8 @@ describe("models-config", () => {
                   maxTokens: 65536,
                 },
                 {
-                  id: "gemini-3-flash",
-                  name: "Gemini 3 Flash",
+                  id: "gemini-3.1-flash",
+                  name: "Gemini 3.1 Flash",
                   api: "google-generative-ai",
                   reasoning: false,
                   input: ["text", "image"],
@@ -91,7 +91,7 @@ describe("models-config", () => {
         providers: Record<string, { models: Array<{ id: string }> }>;
       };
       const ids = parsed.providers.google?.models?.map((model) => model.id);
-      expect(ids).toEqual(["gemini-3-pro-preview", "gemini-3-flash-preview"]);
+      expect(ids).toEqual(["gemini-3.1-pro-preview", "gemini-3.1-flash-preview"]);
     });
   });
 });

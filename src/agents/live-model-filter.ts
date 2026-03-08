@@ -12,7 +12,7 @@ const CODEX_MODELS = [
   "gpt-5.1-codex-mini",
   "gpt-5.1-codex-max",
 ];
-const GOOGLE_PREFIXES = ["gemini-3"];
+const GOOGLE_PREFIXES = ["gemini-3", "gemini-3.1"];
 const ZAI_PREFIXES = ["glm-4.7"];
 const MINIMAX_PREFIXES = ["minimax-m2.1"];
 const XAI_PREFIXES = ["grok-4"];

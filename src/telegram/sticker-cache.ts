@@ -196,7 +196,7 @@ export async function describeStickerImage(params: DescribeStickerParams): Promi
         : provider === "anthropic"
           ? "claude-opus-4-5"
           : provider === "google"
-            ? "gemini-3-flash-preview"
+            ? "gemini-3.1-flash-preview"
             : "MiniMax-VL-01";
     const preferred = entries.find((entry) => entry.id === defaultId);
     return preferred ?? entries[0];
