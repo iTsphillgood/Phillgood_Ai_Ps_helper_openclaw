@@ -117,9 +117,9 @@ describe("runReplyAgent fallback reasoning tags", () => {
     });
     runWithModelFallbackMock.mockImplementationOnce(
       async ({ run }: { run: (provider: string, model: string) => Promise<unknown> }) => ({
-        result: await run("google-antigravity", "gemini-3"),
+        result: await run("google-antigravity", "gemini-3.1"),
         provider: "google-antigravity",
-        model: "gemini-3",
+        model: "gemini-3.1",
       }),
     );
 
