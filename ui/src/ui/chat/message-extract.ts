@@ -26,6 +26,8 @@ function looksLikeEnvelopeHeader(header: string): boolean {
 }
 
 export function stripEnvelope(text: string): string {
+  // Performance: Fast-path check to avoid expensive regex execution
+  if (!text.startsWith("[")) return text;
   const match = text.match(ENVELOPE_PREFIX);
   if (!match) return text;
   const header = match[1] ?? "";
@@ -42,13 +44,14 @@ export function extractText(message: unknown): string | null {
     return processed;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    // Performance: Using traditional for-loop to avoid multiple array allocations in hot path
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) {
       const joined = parts.join("\n");
       const processed = role === "assistant" ? stripThinkingTags(joined) : stripEnvelope(joined);
@@ -76,9 +79,9 @@ export function extractThinking(message: unknown): string | null {
   const content = m.content;
   const parts: string[] = [];
   if (Array.isArray(content)) {
-    for (const p of content) {
-      const item = p as Record<string, unknown>;
-      if (item.type === "thinking" && typeof item.thinking === "string") {
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "thinking" && typeof item.thinking === "string") {
         const cleaned = item.thinking.trim();
         if (cleaned) parts.push(cleaned);
       }
@@ -88,11 +91,16 @@ export function extractThinking(message: unknown): string | null {
 
   // Back-compat: older logs may still have <think> tags inside text blocks.
   const rawText = extractRawText(message);
-  if (!rawText) return null;
-  const matches = [
-    ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
-  ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+  // Performance: Fast-path check to avoid expensive regex execution
+  if (!rawText || rawText.indexOf("<") === -1) return null;
+
+  const extracted: string[] = [];
+  for (const m of rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi)) {
+    const cleaned = (m[1] ?? "").trim();
+    if (cleaned) {
+      extracted.push(cleaned);
+    }
+  }
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
@@ -110,13 +118,14 @@ export function extractRawText(message: unknown): string | null {
   const content = m.content;
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    // Performance: Using traditional for-loop to avoid multiple array allocations in hot path
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) return parts.join("\n");
   }
   if (typeof m.text === "string") return m.text;
