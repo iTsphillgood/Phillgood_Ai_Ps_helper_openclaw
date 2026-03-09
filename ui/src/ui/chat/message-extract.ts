@@ -26,6 +26,8 @@ function looksLikeEnvelopeHeader(header: string): boolean {
 }
 
 export function stripEnvelope(text: string): string {
+  // Fast path: avoid regex if no envelope prefix
+  if (!text.startsWith("[")) return text;
   const match = text.match(ENVELOPE_PREFIX);
   if (!match) return text;
   const header = match[1] ?? "";
@@ -42,13 +44,14 @@ export function extractText(message: unknown): string | null {
     return processed;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    // Optimized loop: avoid intermediate array allocations and closure overhead
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) {
       const joined = parts.join("\n");
       const processed = role === "assistant" ? stripThinkingTags(joined) : stripEnvelope(joined);
@@ -110,13 +113,14 @@ export function extractRawText(message: unknown): string | null {
   const content = m.content;
   if (typeof content === "string") return content;
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") return item.text;
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    // Optimized loop: avoid intermediate array allocations and closure overhead
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) return parts.join("\n");
   }
   if (typeof m.text === "string") return m.text;
