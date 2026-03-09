@@ -22,7 +22,7 @@ export function isReasoningTagProvider(provider: string | undefined | null): boo
     return true;
   }
 
-  // Handle google-antigravity and its model variations (e.g. google-antigravity/gemini-3)
+  // Handle google-antigravity and its model variations (e.g. google-antigravity/gemini-3.1)
   if (normalized.includes("google-antigravity")) {
     return true;
   }
