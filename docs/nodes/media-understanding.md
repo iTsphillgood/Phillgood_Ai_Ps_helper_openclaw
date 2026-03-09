@@ -91,7 +91,7 @@ Each `models[]` entry can be **provider** or **CLI**:
   command: "gemini",
   args: [
     "-m",
-    "gemini-3-flash",
+    "gemini-3.1-flash",
     "--allowed-tools",
     "read_file",
     "Read the media at {{MediaPath}} and describe it in <= {{MaxChars}} characters.",
@@ -186,7 +186,7 @@ If you omit `capabilities`, the entry is eligible for the list it appears in.
 **Image**
 
 - Prefer your active model if it supports images.
-- Good defaults: `openai/gpt-5.2`, `anthropic/claude-opus-4-5`, `google/gemini-3-pro-preview`.
+- Good defaults: `openai/gpt-5.2`, `anthropic/claude-opus-4-5`, `google/gemini-3.1-pro-preview`.
 
 **Audio**
 
@@ -196,7 +196,7 @@ If you omit `capabilities`, the entry is eligible for the list it appears in.
 
 **Video**
 
-- `google/gemini-3-flash-preview` (fast), `google/gemini-3-pro-preview` (richer).
+- `google/gemini-3.1-flash-preview` (fast), `google/gemini-3.1-pro-preview` (richer).
 - CLI fallback: `gemini` CLI (supports `read_file` on video/audio).
 
 ## Attachment policy
@@ -221,7 +221,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
         { provider: "openai", model: "gpt-5.2", capabilities: ["image"] },
         {
           provider: "google",
-          model: "gemini-3-flash-preview",
+          model: "gemini-3.1-flash-preview",
           capabilities: ["image", "audio", "video"],
         },
         {
@@ -229,7 +229,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
           command: "gemini",
           args: [
             "-m",
-            "gemini-3-flash",
+            "gemini-3.1-flash",
             "--allowed-tools",
             "read_file",
             "Read the media at {{MediaPath}} and describe it in <= {{MaxChars}} characters.",
@@ -269,13 +269,13 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
         enabled: true,
         maxChars: 500,
         models: [
-          { provider: "google", model: "gemini-3-flash-preview" },
+          { provider: "google", model: "gemini-3.1-flash-preview" },
           {
             type: "cli",
             command: "gemini",
             args: [
               "-m",
-              "gemini-3-flash",
+              "gemini-3.1-flash",
               "--allowed-tools",
               "read_file",
               "Read the media at {{MediaPath}} and describe it in <= {{MaxChars}} characters.",
@@ -306,7 +306,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
             command: "gemini",
             args: [
               "-m",
-              "gemini-3-flash",
+              "gemini-3.1-flash",
               "--allowed-tools",
               "read_file",
               "Read the media at {{MediaPath}} and describe it in <= {{MaxChars}} characters.",
@@ -329,7 +329,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
         models: [
           {
             provider: "google",
-            model: "gemini-3-pro-preview",
+            model: "gemini-3.1-pro-preview",
             capabilities: ["image", "video", "audio"],
           },
         ],
@@ -338,7 +338,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
         models: [
           {
             provider: "google",
-            model: "gemini-3-pro-preview",
+            model: "gemini-3.1-pro-preview",
             capabilities: ["image", "video", "audio"],
           },
         ],
@@ -347,7 +347,7 @@ When `mode: "all"`, outputs are labeled `[Image 1/2]`, `[Audio 2/2]`, etc.
         models: [
           {
             provider: "google",
-            model: "gemini-3-pro-preview",
+            model: "gemini-3.1-pro-preview",
             capabilities: ["image", "video", "audio"],
           },
         ],

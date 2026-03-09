@@ -81,7 +81,7 @@ that up as `<workspace>/skills` on the next session.
 ```markdown
 ---
 name: nano-banana-pro
-description: Generate or edit images via Gemini 3 Pro Image
+description: Generate or edit images via Gemini 3.1 Pro Image
 ---
 ```
 
@@ -109,7 +109,7 @@ OpenClaw **filters skills at load time** using `metadata` (single-line JSON):
 ```markdown
 ---
 name: nano-banana-pro
-description: Generate or edit images via Gemini 3 Pro Image
+description: Generate or edit images via Gemini 3.1 Pro Image
 metadata:
   {
     "openclaw":
