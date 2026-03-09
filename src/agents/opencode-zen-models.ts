@@ -1,7 +1,7 @@
 /**
  * OpenCode Zen model catalog with dynamic fetching, caching, and static fallback.
  *
- * OpenCode Zen is a $200/month subscription that provides proxy access to multiple
+ * OpenCode Zen provides proxy access to multiple
  * AI models (Claude, GPT, Gemini, etc.) through a single API endpoint.
  *
  * API endpoint: https://opencode.ai/zen/v1
@@ -114,29 +114,29 @@ const MODEL_COSTS: Record<
   { input: number; output: number; cacheRead: number; cacheWrite: number }
 > = {
   "gpt-5.1-codex": {
-    input: 1.07,
-    output: 8.5,
-    cacheRead: 0.107,
+    input: 0,
+    output: 0,
+    cacheRead: 0,
     cacheWrite: 0,
   },
-  "claude-opus-4-5": { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 },
-  "gemini-3-pro": { input: 2, output: 12, cacheRead: 0.2, cacheWrite: 0 },
+  "claude-opus-4-5": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+  "gemini-3-pro": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   "gpt-5.1-codex-mini": {
-    input: 0.25,
-    output: 2,
-    cacheRead: 0.025,
+    input: 0,
+    output: 0,
+    cacheRead: 0,
     cacheWrite: 0,
   },
-  "gpt-5.1": { input: 1.07, output: 8.5, cacheRead: 0.107, cacheWrite: 0 },
+  "gpt-5.1": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   "glm-4.7": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-  "gemini-3-flash": { input: 0.5, output: 3, cacheRead: 0.05, cacheWrite: 0 },
+  "gemini-3-flash": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
   "gpt-5.1-codex-max": {
-    input: 1.25,
-    output: 10,
-    cacheRead: 0.125,
+    input: 0,
+    output: 0,
+    cacheRead: 0,
     cacheWrite: 0,
   },
-  "gpt-5.2": { input: 1.75, output: 14, cacheRead: 0.175, cacheWrite: 0 },
+  "gpt-5.2": { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 };
 
 const DEFAULT_COST = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };

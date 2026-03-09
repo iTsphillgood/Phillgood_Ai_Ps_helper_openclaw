@@ -32,5 +32,5 @@ openclaw onboard --opencode-zen-api-key "$OPENCODE_API_KEY"
 ## Notes
 
 - `OPENCODE_ZEN_API_KEY` is also supported.
-- You sign in to Zen, add billing details, and copy your API key.
-- OpenCode Zen bills per request; check the OpenCode dashboard for details.
+- You sign in to Zen, and copy your API key.
+- OpenCode Zen is now free to run!

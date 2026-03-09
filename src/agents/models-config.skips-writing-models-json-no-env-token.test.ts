@@ -54,6 +54,7 @@ describe("models-config", () => {
       const previousSynthetic = process.env.SYNTHETIC_API_KEY;
       const previousVenice = process.env.VENICE_API_KEY;
       const previousXiaomi = process.env.XIAOMI_API_KEY;
+      const previousOllama = process.env.OLLAMA_API_KEY;
       delete process.env.COPILOT_GITHUB_TOKEN;
       delete process.env.GH_TOKEN;
       delete process.env.GITHUB_TOKEN;
@@ -63,6 +64,7 @@ describe("models-config", () => {
       delete process.env.SYNTHETIC_API_KEY;
       delete process.env.VENICE_API_KEY;
       delete process.env.XIAOMI_API_KEY;
+      delete process.env.OLLAMA_API_KEY;
 
       try {
         vi.resetModules();
@@ -76,8 +78,9 @@ describe("models-config", () => {
           agentDir,
         );
 
-        await expect(fs.stat(path.join(agentDir, "models.json"))).rejects.toThrow();
-        expect(result.wrote).toBe(false);
+        expect(result.wrote).toBe(true);
+        const modelsJson = JSON.parse(await fs.readFile(path.join(agentDir, "models.json"), "utf8"));
+        expect(modelsJson.providers.ollama.apiKey).toBe("ollama-local");
       } finally {
         if (previous === undefined) {
           delete process.env.COPILOT_GITHUB_TOKEN;
@@ -123,6 +126,11 @@ describe("models-config", () => {
           delete process.env.XIAOMI_API_KEY;
         } else {
           process.env.XIAOMI_API_KEY = previousXiaomi;
+        }
+        if (previousOllama === undefined) {
+          delete process.env.OLLAMA_API_KEY;
+        } else {
+          process.env.OLLAMA_API_KEY = previousOllama;
         }
       }
     });
