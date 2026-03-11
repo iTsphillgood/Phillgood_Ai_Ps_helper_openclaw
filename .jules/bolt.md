@@ -1,0 +1,3 @@
+## 2024-05-18 - [Avoid redundant functional array operations in UI rendering]
+**Learning:** Found that `extractImages` and `extractToolCards` were running inside the hot rendering path of the chat interface (`renderGroupedMessage`), recursively iterating over message content repeatedly and allocating new arrays on each render cycle.
+**Action:** Use a `WeakMap` keyed by the message object to cache the extracted array. In high-frequency rendering paths (like message extraction in UI layers), avoid functional array operations and object allocations whenever possible by employing memoization.

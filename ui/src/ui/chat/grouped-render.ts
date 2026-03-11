@@ -7,54 +7,14 @@ import { detectTextDirection } from "../text-direction.ts";
 import type { MessageGroup } from "../types/chat-types.ts";
 import { renderCopyAsMarkdownButton } from "./copy-as-markdown.ts";
 import {
+  type ImageBlock,
+  extractImagesCached,
   extractTextCached,
   extractThinkingCached,
   formatReasoningMarkdown,
 } from "./message-extract.ts";
 import { isToolResultMessage, normalizeRoleForGrouping } from "./message-normalizer.ts";
-import { extractToolCards, renderToolCardSidebar } from "./tool-cards.ts";
-
-type ImageBlock = {
-  url: string;
-  alt?: string;
-};
-
-function extractImages(message: unknown): ImageBlock[] {
-  const m = message as Record<string, unknown>;
-  const content = m.content;
-  const images: ImageBlock[] = [];
-
-  if (Array.isArray(content)) {
-    for (const block of content) {
-      if (typeof block !== "object" || block === null) {
-        continue;
-      }
-      const b = block as Record<string, unknown>;
-
-      if (b.type === "image") {
-        // Handle source object format (from sendChatMessage)
-        const source = b.source as Record<string, unknown> | undefined;
-        if (source?.type === "base64" && typeof source.data === "string") {
-          const data = source.data;
-          const mediaType = (source.media_type as string) || "image/png";
-          // If data is already a data URL, use it directly
-          const url = data.startsWith("data:") ? data : `data:${mediaType};base64,${data}`;
-          images.push({ url });
-        } else if (typeof b.url === "string") {
-          images.push({ url: b.url });
-        }
-      } else if (b.type === "image_url") {
-        // OpenAI format
-        const imageUrl = b.image_url as Record<string, unknown> | undefined;
-        if (typeof imageUrl?.url === "string") {
-          images.push({ url: imageUrl.url });
-        }
-      }
-    }
-  }
-
-  return images;
-}
+import { extractToolCardsCached, renderToolCardSidebar } from "./tool-cards.ts";
 
 export function renderReadingIndicatorGroup(assistant?: AssistantIdentity) {
   return html`
@@ -236,9 +196,9 @@ function renderGroupedMessage(
     typeof m.toolCallId === "string" ||
     typeof m.tool_call_id === "string";
 
-  const toolCards = extractToolCards(message);
+  const toolCards = extractToolCardsCached(message);
   const hasToolCards = toolCards.length > 0;
-  const images = extractImages(message);
+  const images = extractImagesCached(message);
   const hasImages = images.length > 0;
 
   const extractedText = extractTextCached(message);
