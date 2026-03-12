@@ -43,9 +43,9 @@ export function extractThinking(message: unknown): string | null {
   const content = m.content;
   const parts: string[] = [];
   if (Array.isArray(content)) {
-    for (const p of content) {
-      const item = p as Record<string, unknown>;
-      if (item.type === "thinking" && typeof item.thinking === "string") {
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "thinking" && typeof item.thinking === "string") {
         const cleaned = item.thinking.trim();
         if (cleaned) {
           parts.push(cleaned);
@@ -62,10 +62,22 @@ export function extractThinking(message: unknown): string | null {
   if (!rawText) {
     return null;
   }
+
+  // Fast path: skip expensive matchAll if no <think> tags are present
+  if (rawText.search(/<\s*think/i) === -1) {
+    return null;
+  }
+
   const matches = [
     ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
   ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+  const extracted: string[] = [];
+  for (let i = 0; i < matches.length; i++) {
+    const text = (matches[i][1] ?? "").trim();
+    if (text) {
+      extracted.push(text);
+    }
+  }
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
@@ -89,15 +101,13 @@ export function extractRawText(message: unknown): string | null {
     return content;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") {
-          return item.text;
-        }
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) {
       return parts.join("\n");
     }
@@ -113,10 +123,13 @@ export function formatReasoningMarkdown(text: string): string {
   if (!trimmed) {
     return "";
   }
-  const lines = trimmed
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => `_${line}_`);
-  return lines.length ? ["_Reasoning:_", ...lines].join("\n") : "";
+  const parts = trimmed.split(/\r?\n/);
+  const out: string[] = ["_Reasoning:_"];
+  for (let i = 0; i < parts.length; i++) {
+    const line = parts[i].trim();
+    if (line) {
+      out.push(`_${line}_`);
+    }
+  }
+  return out.length > 1 ? out.join("\n") : "";
 }
