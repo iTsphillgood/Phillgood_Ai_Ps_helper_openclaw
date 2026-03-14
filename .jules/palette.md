@@ -1,0 +1,3 @@
+## 2024-03-14 - Lit Template ARIA Attribute Evaluation
+**Learning:** In Lit templates, setting an ARIA attribute to a boolean value directly (e.g., `aria-pressed=${booleanState}`) works seamlessly and correctly outputs the string `'true'` or `'false'` into the DOM, satisfying screen reader requirements for boolean attributes like `aria-pressed` or `aria-expanded` without needing an explicit string conversion.
+**Action:** When adding stateful ARIA attributes in Lit components, inject the boolean state directly into the interpolation rather than performing manual ternary string conversion to keep the code cleaner.

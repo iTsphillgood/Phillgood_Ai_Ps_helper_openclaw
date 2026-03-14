@@ -466,12 +466,14 @@ function renderTimeSeriesCompact(
           <div class="chart-toggle small">
             <button
               class="toggle-btn ${!isCumulative ? "active" : ""}"
+              aria-pressed=${!isCumulative}
               @click=${() => onModeChange("per-turn")}
             >
               Per Turn
             </button>
             <button
               class="toggle-btn ${isCumulative ? "active" : ""}"
+              aria-pressed=${isCumulative}
               @click=${() => onModeChange("cumulative")}
             >
               Cumulative
@@ -483,12 +485,14 @@ function renderTimeSeriesCompact(
                   <div class="chart-toggle small">
                     <button
                       class="toggle-btn ${breakdownMode === "total" ? "active" : ""}"
+                      aria-pressed=${breakdownMode === "total"}
                       @click=${() => onBreakdownChange("total")}
                     >
                       Total
                     </button>
                     <button
                       class="toggle-btn ${breakdownMode === "by-type" ? "active" : ""}"
+                      aria-pressed=${breakdownMode === "by-type"}
                       @click=${() => onBreakdownChange("by-type")}
                     >
                       By Type
