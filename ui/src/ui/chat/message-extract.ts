@@ -59,13 +59,17 @@ export function extractThinking(message: unknown): string | null {
 
   // Back-compat: older logs may still have <think> tags inside text blocks.
   const rawText = extractRawText(message);
-  if (!rawText) {
+  if (!rawText || rawText.search(/<\s*think/i) === -1) {
     return null;
   }
-  const matches = [
-    ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
-  ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+  const matches = rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi);
+  const extracted: string[] = [];
+  for (const m of matches) {
+    const text = (m[1] ?? "").trim();
+    if (text) {
+      extracted.push(text);
+    }
+  }
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
@@ -89,15 +93,13 @@ export function extractRawText(message: unknown): string | null {
     return content;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") {
-          return item.text;
-        }
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    const parts: string[] = [];
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) {
       return parts.join("\n");
     }
