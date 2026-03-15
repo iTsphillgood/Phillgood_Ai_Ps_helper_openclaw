@@ -7,7 +7,13 @@ import { extractTextCached } from "./message-extract.ts";
 import { isToolResultMessage } from "./message-normalizer.ts";
 import { formatToolOutputForSidebar, getTruncatedPreview } from "./tool-helpers.ts";
 
+// Cache extracted tool cards to avoid recalculation on high-frequency re-renders during streaming or scrolling.
+const toolCardCache = new WeakMap<object, ToolCard[]>();
+
 export function extractToolCards(message: unknown): ToolCard[] {
+  if (!message || typeof message !== "object") {
+    return [];
+  }
   const m = message as Record<string, unknown>;
   const content = normalizeContent(m.content);
   const cards: ToolCard[] = [];
@@ -46,6 +52,19 @@ export function extractToolCards(message: unknown): ToolCard[] {
   }
 
   return cards;
+}
+
+export function extractToolCardsCached(message: unknown): ToolCard[] {
+  if (!message || typeof message !== "object") {
+    return [];
+  }
+  const obj = message;
+  if (toolCardCache.has(obj)) {
+    return toolCardCache.get(obj) ?? [];
+  }
+  const value = extractToolCards(message);
+  toolCardCache.set(obj, value);
+  return value;
 }
 
 export function renderToolCardSidebar(card: ToolCard, onOpenSidebar?: (content: string) => void) {
