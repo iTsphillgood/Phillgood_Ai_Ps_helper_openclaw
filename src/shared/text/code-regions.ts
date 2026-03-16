@@ -6,6 +6,11 @@ export interface CodeRegion {
 export function findCodeRegions(text: string): CodeRegion[] {
   const regions: CodeRegion[] = [];
 
+  // Fast path: if there are no backticks or tildes, there can be no code blocks
+  if (text.indexOf("`") === -1 && text.indexOf("~") === -1) {
+    return regions;
+  }
+
   const fencedRe = /(^|\n)(```|~~~)[^\n]*\n[\s\S]*?(?:\n\2(?:\n|$)|$)/g;
   for (const match of text.matchAll(fencedRe)) {
     const start = (match.index ?? 0) + match[1].length;

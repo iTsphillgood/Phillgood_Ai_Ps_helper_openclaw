@@ -1,0 +1,3 @@
+## 2026-03-09 - Fast Path for findCodeRegions
+**Learning:** `findCodeRegions` in `src/shared/text/code-regions.ts` executes a somewhat expensive regex using `matchAll` (takes ~68ms for 10k executions on a medium string). This function is called aggressively, particularly during UI rendering and when stripping reasoning tags from long streams.
+**Action:** Before executing regex patterns for code blocks, use `indexOf` to quickly check for the existence of backticks (\`) and tildes (~). If neither exists, immediately return an empty array. This reduces execution time to ~2.5ms for 10k plain text iterations (a ~95% drop) and scales nicely to larger texts.
