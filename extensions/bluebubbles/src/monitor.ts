@@ -112,6 +112,8 @@ function safeEqualSecret(aRaw: string, bRaw: string): boolean {
   const bufA = Buffer.from(a, "utf8");
   const bufB = Buffer.from(b, "utf8");
   if (bufA.length !== bufB.length) {
+    // Perform dummy comparison to prevent timing attack length leak
+    timingSafeEqual(bufA, bufA);
     return false;
   }
   return timingSafeEqual(bufA, bufB);
