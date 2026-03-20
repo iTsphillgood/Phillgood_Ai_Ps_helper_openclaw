@@ -223,10 +223,8 @@ export function verifyInteractionToken(
   accountId?: string,
 ): boolean {
   const expected = generateInteractionToken(context, accountId);
-  if (expected.length !== token.length) {
-    return false;
-  }
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  const hash = (s: string) => createHmac("sha256", "openclaw-token-cmp").update(s).digest();
+  return timingSafeEqual(hash(expected), hash(token));
 }
 
 // ── Button builder helpers ─────────────────────────────────────────────

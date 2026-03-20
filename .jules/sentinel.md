@@ -1,0 +1,4 @@
+## 2025-03-09 - Timing Attack Vulnerability via Length Mismatches in crypto.timingSafeEqual
+**Vulnerability:** Several webhook verification implementations returned early on length mismatch or used O(1) operations like comparing dummy buffers or padding before calling `crypto.timingSafeEqual()`.
+**Learning:** Returning early or using O(1) fallback operations (e.g. `Buffer.alloc(length)` or dummy buffer comparisons) when comparing tokens of differing lengths still leaks the expected token's length via timing side-channels, because the early exit or O(1) dummy compare is measurably faster than the actual O(N) string comparison of a valid length match.
+**Prevention:** To prevent timing leaks when comparing sensitive strings (like passwords, HMACs or webhook tokens), ALWAYS hash both inputs first (e.g., using `crypto.createHash('sha256')`) to ensure they are the exact same length and evaluated in constant time, regardless of the attacker's provided string length.
