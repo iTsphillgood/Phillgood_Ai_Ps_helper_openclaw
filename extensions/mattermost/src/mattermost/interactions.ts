@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   isTrustedProxyAddress,
@@ -223,10 +223,9 @@ export function verifyInteractionToken(
   accountId?: string,
 ): boolean {
   const expected = generateInteractionToken(context, accountId);
-  if (expected.length !== token.length) {
-    return false;
-  }
-  return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+  const hashExpected = createHash("sha256").update(expected).digest();
+  const hashToken = createHash("sha256").update(token).digest();
+  return timingSafeEqual(hashExpected, hashToken);
 }
 
 // ── Button builder helpers ─────────────────────────────────────────────
