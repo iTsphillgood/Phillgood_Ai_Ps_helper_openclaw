@@ -1,0 +1,3 @@
+## 2026-03-09 - Fast-path `indexOf` bypasses regex matching overhead in `findCodeRegions`
+**Learning:** `findCodeRegions` uses expensive regular expressions (`matchAll`) on plain text strings that might not even contain code regions. Bypassing regex evaluation entirely with an `indexOf` check for code block markers (`\`` and `~`) when possible substantially improves performance, specifically when extracting chat message regions on long streams.
+**Action:** Use fast-path checks using `indexOf` to skip expensive regex evaluation and `matchAll` when possible on large strings, specifically inside the `shared/text/` rendering utilities.

@@ -4,6 +4,11 @@ export interface CodeRegion {
 }
 
 export function findCodeRegions(text: string): CodeRegion[] {
+  // Fast path: avoid expensive regex matches if text doesn't contain code block markers
+  if (text.indexOf("`") === -1 && text.indexOf("~") === -1) {
+    return [];
+  }
+
   const regions: CodeRegion[] = [];
 
   const fencedRe = /(^|\n)(```|~~~)[^\n]*\n[\s\S]*?(?:\n\2(?:\n|$)|$)/g;
