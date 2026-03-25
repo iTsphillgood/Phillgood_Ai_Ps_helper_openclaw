@@ -64,49 +64,49 @@ describe("pi embedded model e2e smoke", () => {
     expect(result.error).toBe("Unknown model: openai-codex/gpt-4.1-mini");
   });
 
-  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-pro-preview", () => {
+  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-pro", () => {
     mockGoogleGeminiCliProTemplateModel();
 
-    const result = resolveModel("google-gemini-cli", "gemini-3.1-pro-preview", "/tmp/agent");
+    const result = resolveModel("google-gemini-cli", "gemini-3.1-pro", "/tmp/agent");
     expect(result.error).toBeUndefined();
     expect(result.model).toMatchObject({
       ...GOOGLE_GEMINI_CLI_PRO_TEMPLATE_MODEL,
-      id: "gemini-3.1-pro-preview",
-      name: "gemini-3.1-pro-preview",
+      id: "gemini-3.1-pro",
+      name: "gemini-3.1-pro",
       reasoning: true,
     });
   });
 
-  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-flash-preview", () => {
+  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-flash", () => {
     mockGoogleGeminiCliFlashTemplateModel();
 
-    const result = resolveModel("google-gemini-cli", "gemini-3.1-flash-preview", "/tmp/agent");
+    const result = resolveModel("google-gemini-cli", "gemini-3.1-flash", "/tmp/agent");
     expect(result.error).toBeUndefined();
     expect(result.model).toMatchObject({
       ...GOOGLE_GEMINI_CLI_FLASH_TEMPLATE_MODEL,
-      id: "gemini-3.1-flash-preview",
-      name: "gemini-3.1-flash-preview",
+      id: "gemini-3.1-flash",
+      name: "gemini-3.1-flash",
       reasoning: true,
     });
   });
 
-  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-flash-lite-preview", () => {
+  it("builds a google-gemini-cli forward-compat fallback for gemini-3.1-flash-lite", () => {
     mockGoogleGeminiCliFlashTemplateModel();
 
-    const result = resolveModel("google-gemini-cli", "gemini-3.1-flash-lite-preview", "/tmp/agent");
+    const result = resolveModel("google-gemini-cli", "gemini-3.1-flash-lite", "/tmp/agent");
     expect(result.error).toBeUndefined();
     expect(result.model).toMatchObject({
       ...GOOGLE_GEMINI_CLI_FLASH_TEMPLATE_MODEL,
-      id: "gemini-3.1-flash-lite-preview",
-      name: "gemini-3.1-flash-lite-preview",
+      id: "gemini-3.1-flash-lite",
+      name: "gemini-3.1-flash-lite",
       reasoning: true,
     });
   });
 
-  it("builds a google forward-compat fallback for gemini-3.1-pro-preview", () => {
+  it("builds a google forward-compat fallback for gemini-3.1-pro", () => {
     mockDiscoveredModel({
       provider: "google",
-      modelId: "gemini-3-pro-preview",
+      modelId: "gemini-3-pro",
       templateModel: {
         ...GOOGLE_GEMINI_CLI_PRO_TEMPLATE_MODEL,
         provider: "google",
@@ -115,22 +115,22 @@ describe("pi embedded model e2e smoke", () => {
       },
     });
 
-    const result = resolveModel("google", "gemini-3.1-pro-preview", "/tmp/agent");
+    const result = resolveModel("google", "gemini-3.1-pro", "/tmp/agent");
     expect(result.error).toBeUndefined();
     expect(result.model).toMatchObject({
       provider: "google",
       api: "google-generative-ai",
       baseUrl: "https://generativelanguage.googleapis.com",
-      id: "gemini-3.1-pro-preview",
-      name: "gemini-3.1-pro-preview",
+      id: "gemini-3.1-pro",
+      name: "gemini-3.1-pro",
       reasoning: true,
     });
   });
 
-  it("builds a google forward-compat fallback for gemini-3.1-flash-lite-preview", () => {
+  it("builds a google forward-compat fallback for gemini-3.1-flash-lite", () => {
     mockDiscoveredModel({
       provider: "google",
-      modelId: "gemini-3-flash-preview",
+      modelId: "gemini-3-flash",
       templateModel: {
         ...GOOGLE_GEMINI_CLI_FLASH_TEMPLATE_MODEL,
         provider: "google",
@@ -139,14 +139,14 @@ describe("pi embedded model e2e smoke", () => {
       },
     });
 
-    const result = resolveModel("google", "gemini-3.1-flash-lite-preview", "/tmp/agent");
+    const result = resolveModel("google", "gemini-3.1-flash-lite", "/tmp/agent");
     expect(result.error).toBeUndefined();
     expect(result.model).toMatchObject({
       provider: "google",
       api: "google-generative-ai",
       baseUrl: "https://generativelanguage.googleapis.com",
-      id: "gemini-3.1-flash-lite-preview",
-      name: "gemini-3.1-flash-lite-preview",
+      id: "gemini-3.1-flash-lite",
+      name: "gemini-3.1-flash-lite",
       reasoning: true,
     });
   });
