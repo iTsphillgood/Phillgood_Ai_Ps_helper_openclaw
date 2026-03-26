@@ -62,10 +62,16 @@ export function extractThinking(message: unknown): string | null {
   if (!rawText) {
     return null;
   }
-  const matches = [
-    ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
-  ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+  if (rawText.search(/<\s*think/i) === -1) {
+    return null;
+  }
+  const extracted: string[] = [];
+  for (const m of rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi)) {
+    const cleaned = (m[1] ?? "").trim();
+    if (cleaned) {
+      extracted.push(cleaned);
+    }
+  }
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
@@ -89,15 +95,13 @@ export function extractRawText(message: unknown): string | null {
     return content;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") {
-          return item.text;
-        }
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
+    const parts: string[] = [];
+    for (const p of content) {
+      const item = p as Record<string, unknown>;
+      if (item.type === "text" && typeof item.text === "string") {
+        parts.push(item.text);
+      }
+    }
     if (parts.length > 0) {
       return parts.join("\n");
     }
@@ -113,10 +117,12 @@ export function formatReasoningMarkdown(text: string): string {
   if (!trimmed) {
     return "";
   }
-  const lines = trimmed
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => `_${line}_`);
+  const lines: string[] = [];
+  for (const line of trimmed.split(/\r?\n/)) {
+    const cleaned = line.trim();
+    if (cleaned) {
+      lines.push(`_${cleaned}_`);
+    }
+  }
   return lines.length ? ["_Reasoning:_", ...lines].join("\n") : "";
 }
