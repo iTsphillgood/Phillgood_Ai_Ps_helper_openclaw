@@ -1,0 +1,3 @@
+## 2024-05-18 - Improve cost formatting for local models
+**Learning:** Returning zero-values formatting blindly as decimal variants (e.g. '$0.0000') is visually confusing and fails to convey the actual state, which is that local/free models are 'Free' to run.
+**Action:** When working with numeric cost outputs in formatting routines, always add an explicit check for zero values and format them semantically as 'Free' instead of raw numeric formats.
