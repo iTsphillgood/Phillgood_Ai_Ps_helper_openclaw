@@ -182,12 +182,9 @@ export class TwilioProvider implements VoiceCallProvider {
     if (!expected || !token) {
       return false;
     }
-    if (expected.length !== token.length) {
-      const dummy = Buffer.from(expected);
-      crypto.timingSafeEqual(dummy, dummy);
-      return false;
-    }
-    return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(token));
+    const hashA = crypto.createHash("sha256").update(expected).digest();
+    const hashB = crypto.createHash("sha256").update(token).digest();
+    return crypto.timingSafeEqual(hashA, hashB);
   }
 
   /**

@@ -1,0 +1,4 @@
+## 2025-03-09 - [Fix flawed timing-safe equal logic in voice-call webhook security]
+**Vulnerability:** [Length checks with dummy buffers still leak string length in `crypto.timingSafeEqual`.]
+**Learning:** [Using a dummy buffer `Buffer.from(a)` or `Buffer.from(expected)` to handle length mismatch before calling `crypto.timingSafeEqual` still causes early returns on mismatched lengths, which leaks the length of the string to an attacker. This completely undermines the goal of using a timing safe comparison in the first place.]
+**Prevention:** [Hash both inputs with a cryptographic hash algorithm (like SHA-256) first to guarantee a fixed, identical length before using `crypto.timingSafeEqual`.]
