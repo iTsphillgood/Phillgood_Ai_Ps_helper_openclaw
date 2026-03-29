@@ -41,25 +41,38 @@ export function extractTextCached(message: unknown): string | null {
 export function extractThinking(message: unknown): string | null {
   const m = message as Record<string, unknown>;
   const content = m.content;
-  const parts: string[] = [];
+
+  // ⚡ Bolt: Use a single-pass loop with string concatenation instead of .map().filter().join()
+  // to avoid intermediate array allocations and reduce GC overhead during message streaming.
+  let hasThinkingParts = false;
+  let thinkingPartsStr = "";
+
   if (Array.isArray(content)) {
-    for (const p of content) {
-      const item = p as Record<string, unknown>;
-      if (item.type === "thinking" && typeof item.thinking === "string") {
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "thinking" && typeof item.thinking === "string") {
         const cleaned = item.thinking.trim();
         if (cleaned) {
-          parts.push(cleaned);
+          if (hasThinkingParts) {
+            thinkingPartsStr += "\n" + cleaned;
+          } else {
+            thinkingPartsStr = cleaned;
+            hasThinkingParts = true;
+          }
         }
       }
     }
   }
-  if (parts.length > 0) {
-    return parts.join("\n");
+
+  if (hasThinkingParts) {
+    return thinkingPartsStr;
   }
 
   // Back-compat: older logs may still have <think> tags inside text blocks.
   const rawText = extractRawText(message);
-  if (!rawText) {
+
+  // ⚡ Bolt: Fast-path string check to bypass expensive regex when text doesn't contain `<think>` tags.
+  if (!rawText || rawText.indexOf("<") === -1 || rawText.search(/<\s*think/i) === -1) {
     return null;
   }
   const matches = [
@@ -89,17 +102,23 @@ export function extractRawText(message: unknown): string | null {
     return content;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") {
-          return item.text;
+    // ⚡ Bolt: Use a single-pass loop with string concatenation instead of .map().filter().join()
+    // to avoid intermediate array allocations and reduce GC overhead during message streaming.
+    let hasParts = false;
+    let partsStr = "";
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item && item.type === "text" && typeof item.text === "string") {
+        if (hasParts) {
+          partsStr += "\n" + item.text;
+        } else {
+          partsStr = item.text;
+          hasParts = true;
         }
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
-    if (parts.length > 0) {
-      return parts.join("\n");
+      }
+    }
+    if (hasParts) {
+      return partsStr;
     }
   }
   if (typeof m.text === "string") {
