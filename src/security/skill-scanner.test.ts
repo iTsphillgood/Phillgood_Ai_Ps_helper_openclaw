@@ -36,6 +36,14 @@ afterEach(async () => {
 // ---------------------------------------------------------------------------
 
 describe("scanSource", () => {
+  it("detects hardcoded secrets", () => {
+    const source = `const apiKey = "sk_live_abc123";`;
+    const findings = scanSource(source, "plugin.ts");
+    expect(findings.some((f) => f.ruleId === "hardcoded-secret" && f.severity === "critical")).toBe(
+      true,
+    );
+  });
+
   it("detects child_process exec with string interpolation", () => {
     const source = `
 import { exec } from "child_process";
