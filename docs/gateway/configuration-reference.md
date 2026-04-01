@@ -916,9 +916,9 @@ Time format in system prompt. Default: `auto` (OS preference).
 | `sonnet`            | `anthropic/claude-sonnet-4-6`          |
 | `gpt`               | `openai/gpt-5.4`                       |
 | `gpt-mini`          | `openai/gpt-5-mini`                    |
-| `gemini`            | `google/gemini-3.1-pro-preview`        |
+| `gemini`            | `google/gemini-3.1-pro`        |
 | `gemini-flash`      | `google/gemini-3-flash-preview`        |
-| `gemini-flash-lite` | `google/gemini-3.1-flash-lite-preview` |
+| `gemini-flash-lite` | `google/gemini-3.1-flash-lite` |
 
 Your configured aliases always win over defaults.
 
