@@ -113,10 +113,19 @@ export function formatReasoningMarkdown(text: string): string {
   if (!trimmed) {
     return "";
   }
-  const lines = trimmed
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line) => `_${line}_`);
-  return lines.length ? ["_Reasoning:_", ...lines].join("\n") : "";
+
+  let out = "_Reasoning:_";
+  let hasContent = false;
+
+  // ⚡ Bolt: Single pass iteration over split lines bypassing intermediate array
+  // allocations from chained .map().filter().map()
+  for (const line of trimmed.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t) {
+      out += `\n_${t}_`;
+      hasContent = true;
+    }
+  }
+
+  return hasContent ? out : "";
 }
