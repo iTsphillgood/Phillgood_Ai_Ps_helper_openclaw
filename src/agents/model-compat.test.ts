@@ -311,7 +311,7 @@ describe("isModernModelRef", () => {
 
   it("keeps non-minimax opencode modern models", () => {
     expect(isModernModelRef({ provider: "opencode", id: "claude-opus-4-6" })).toBe(true);
-    expect(isModernModelRef({ provider: "opencode", id: "gemini-3-pro" })).toBe(true);
+    expect(isModernModelRef({ provider: "opencode", id: "gemini-3.1-pro" })).toBe(true);
   });
 });
 
