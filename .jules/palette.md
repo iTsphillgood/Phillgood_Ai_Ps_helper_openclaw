@@ -1,0 +1,3 @@
+## 2024-05-24 - Make clickables keyboard accessible
+**Learning:** In the chat component, images were made clickable via a `@click` handler to open an external URL preview, but lacked `role="button"`, `tabindex="0"`, and an equivalent keyboard event handler. This renders the images inaccessible to keyboard-only and screen-reader users, violating WCAG guidelines for interactive elements.
+**Action:** When making any non-interactive element (like `<img>` or `<div>`) interactive via `@click`, always ensure it has `role="button"` (or another appropriate role), `tabindex="0"` for focusability, and an `@keydown` listener that handles "Enter" and "Space" events.
