@@ -46,13 +46,13 @@ export const modelsToTest: ModelConfiguration[] = [
     config: { thinkingConfig: { thinkingBudget: 1000 } },
   },
   {
-    model: googleAI.model("gemini-2.5-flash"),
-    name: "gemini-2.5-flash",
+    model: googleAI.model("gemini-3.1-flash-preview"),
+    name: "gemini-3.1-flash-preview",
     config: { thinkingConfig: { thinkingBudget: 0 } },
   },
   {
-    model: googleAI.model("gemini-2.5-flash-lite"),
-    name: "gemini-2.5-flash-lite",
+    model: googleAI.model("gemini-3.1-flash-lite"),
+    name: "gemini-3.1-flash-lite",
     config: { thinkingConfig: { thinkingBudget: 0 } },
   },
   {
