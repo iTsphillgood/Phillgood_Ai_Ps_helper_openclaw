@@ -41,7 +41,7 @@ describe("google-shared convertTools", () => {
   });
 
   it("strips tool call and response ids for google-gemini-cli", () => {
-    const model = makeGeminiCliModel("gemini-3-flash");
+    const model = makeGeminiCliModel("gemini-3.1-flash");
     const context = {
       messages: [
         {

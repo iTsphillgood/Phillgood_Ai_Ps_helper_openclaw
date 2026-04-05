@@ -76,7 +76,7 @@ describe("extra-params: OpenRouter Anthropic cache_control", () => {
       messages: [{ role: "system", content: "You are a helpful assistant." }],
     };
 
-    runOpenRouterPayload(payload, "google/gemini-3-pro");
+    runOpenRouterPayload(payload, "google/gemini-3.1-pro");
 
     expect(payload.messages[0].content).toBe("You are a helpful assistant.");
   });

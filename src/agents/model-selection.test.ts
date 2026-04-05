@@ -117,11 +117,11 @@ describe("model-selection", () => {
     it("normalizes deprecated google flash preview ids to the working model id", () => {
       expect(parseModelRef("google/gemini-3.1-flash-preview", "openai")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash-preview",
       });
       expect(parseModelRef("gemini-3.1-flash-preview", "google")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash-preview",
       });
     });
 

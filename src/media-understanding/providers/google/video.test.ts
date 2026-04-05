@@ -80,15 +80,15 @@ describe("describeGeminiVideo", () => {
       apiKey: "test-key",
       timeoutMs: 1500,
       baseUrl: "https://example.com/v1beta/",
-      model: "gemini-3-pro",
+      model: "gemini-3.1-pro",
       headers: { "X-Other": "1" },
       fetchFn,
     });
     const { url: seenUrl, init: seenInit } = getRequest();
 
-    expect(result.model).toBe("gemini-3-pro-preview");
+    expect(result.model).toBe("gemini-3.1-pro-preview");
     expect(result.text).toBe("first\nsecond");
-    expect(seenUrl).toBe("https://example.com/v1beta/models/gemini-3-pro-preview:generateContent");
+    expect(seenUrl).toBe("https://example.com/v1beta/models/gemini-3.1-pro-preview:generateContent");
     expect(seenInit?.method).toBe("POST");
     expect(seenInit?.signal).toBeInstanceOf(AbortSignal);
 
