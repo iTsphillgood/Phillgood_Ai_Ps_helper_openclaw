@@ -218,11 +218,12 @@ function resolveApiKeyFromProfiles(params: {
 }
 
 export function normalizeGoogleModelId(id: string): string {
-  if (id === "gemini-3-pro") {
-    return "gemini-3-pro-preview";
+  // Migrate legacy 3.0 models to 3.1
+  if (id === "gemini-3-pro" || id === "gemini-3-pro-preview") {
+    return "gemini-3.1-pro-preview";
   }
-  if (id === "gemini-3-flash") {
-    return "gemini-3-flash-preview";
+  if (id === "gemini-3-flash" || id === "gemini-3-flash-preview") {
+    return "gemini-3.1-flash-preview";
   }
   if (id === "gemini-3.1-pro") {
     return "gemini-3.1-pro-preview";
@@ -232,9 +233,9 @@ export function normalizeGoogleModelId(id: string): string {
   }
   // Preserve compatibility with earlier OpenClaw docs/config that pointed at a
   // non-existent Gemini Flash preview ID. Google's current Flash text model is
-  // `gemini-3-flash-preview`.
+  // `gemini-3.1-flash-preview`.
   if (id === "gemini-3.1-flash" || id === "gemini-3.1-flash-preview") {
-    return "gemini-3-flash-preview";
+    return "gemini-3.1-flash-preview";
   }
   return id;
 }

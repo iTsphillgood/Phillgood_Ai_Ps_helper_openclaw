@@ -863,7 +863,7 @@ describe("applyMediaUnderstanding", () => {
         media: {
           image: { enabled: true, models: [{ provider: "openai", model: "gpt-5.2" }] },
           audio: { enabled: true, models: [{ provider: "groq" }] },
-          video: { enabled: true, models: [{ provider: "google", model: "gemini-3" }] },
+          video: { enabled: true, models: [{ provider: "google", model: "gemini-3.1" }] },
         },
       },
     };

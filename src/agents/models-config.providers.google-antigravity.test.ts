@@ -39,8 +39,8 @@ describe("normalizeAntigravityModelId", () => {
   );
 
   it.each([
-    "gemini-3-pro-low",
-    "gemini-3-pro-high",
+    "gemini-3.1-pro-low",
+    "gemini-3.1-pro-high",
     "gemini-3.1-flash",
     "claude-opus-4-6-thinking",
   ])("keeps already-tiered and non-pro ids unchanged: %s", (id) => {
@@ -50,8 +50,8 @@ describe("normalizeAntigravityModelId", () => {
 
 describe("normalizeGoogleModelId", () => {
   it("maps the deprecated 3.1 flash alias to the real preview model", () => {
-    expect(normalizeGoogleModelId("gemini-3.1-flash")).toBe("gemini-3-flash-preview");
-    expect(normalizeGoogleModelId("gemini-3.1-flash-preview")).toBe("gemini-3-flash-preview");
+    expect(normalizeGoogleModelId("gemini-3.1-flash")).toBe("gemini-3.1-flash-preview");
+    expect(normalizeGoogleModelId("gemini-3.1-flash-preview")).toBe("gemini-3.1-flash-preview");
   });
 
   it("adds the preview suffix for gemini 3.1 flash-lite", () => {
@@ -67,7 +67,7 @@ describe("google-antigravity provider normalization", () => {
         "gemini-3-pro",
         "gemini-3.1-pro",
         "gemini-3-1-pro",
-        "gemini-3-pro-high",
+        "gemini-3.1-pro-high",
         "claude-opus-4-6-thinking",
       ]),
       openai: buildProvider(["gpt-5"]),
@@ -80,7 +80,7 @@ describe("google-antigravity provider normalization", () => {
       "gemini-3-pro-low",
       "gemini-3.1-pro-low",
       "gemini-3-1-pro-low",
-      "gemini-3-pro-high",
+      "gemini-3.1-pro-high",
       "claude-opus-4-6-thinking",
     ]);
     expect(normalized?.openai).toBe(providers.openai);
@@ -89,7 +89,7 @@ describe("google-antigravity provider normalization", () => {
   it("returns original providers object when no antigravity IDs need normalization", () => {
     const agentDir = mkdtempSync(join(tmpdir(), "openclaw-test-"));
     const providers = {
-      "google-antigravity": buildProvider(["gemini-3-pro-low", "claude-opus-4-6-thinking"]),
+      "google-antigravity": buildProvider(["gemini-3.1-pro-low", "claude-opus-4-6-thinking"]),
     };
 
     const normalized = normalizeProviders({ providers, agentDir });
