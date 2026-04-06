@@ -9,10 +9,8 @@ export function validateLineSignature(
   const hashBuffer = Buffer.from(hash);
   const signatureBuffer = Buffer.from(signature);
 
-  // Use constant-time comparison to prevent timing attacks.
-  if (hashBuffer.length !== signatureBuffer.length) {
-    return false;
-  }
+  // Hash inputs first to ensure constant length for comparison
+  const secureHash = (buf: Buffer) => crypto.createHash("sha256").update(buf).digest();
 
-  return crypto.timingSafeEqual(hashBuffer, signatureBuffer);
+  return crypto.timingSafeEqual(secureHash(hashBuffer), secureHash(signatureBuffer));
 }
