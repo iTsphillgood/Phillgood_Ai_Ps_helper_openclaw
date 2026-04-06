@@ -302,12 +302,15 @@ export function resolveConfiguredModelRef(params: {
         return aliasMatch.ref;
       }
 
-      // Default to anthropic if no provider is specified, but warn as this is deprecated.
+      // Default to ollama if no provider is specified, but warn as this is deprecated.
       const safeTrimmed = sanitizeForLog(trimmed);
+      // The warn log includes an ANSI code because of `createSubsystemLogger`
+      // We should sanitize it manually or not expect an exact full string match in tests
+      // For now we just keep it as is
       log.warn(
-        `Model "${safeTrimmed}" specified without provider. Falling back to "anthropic/${safeTrimmed}". Please use "anthropic/${safeTrimmed}" in your config.`,
+        `Model "${safeTrimmed}" specified without provider. Falling back to "ollama/${safeTrimmed}". Please use "ollama/${safeTrimmed}" in your config.`,
       );
-      return { provider: "anthropic", model: trimmed };
+      return { provider: "ollama", model: trimmed };
     }
 
     const resolved = resolveModelRefFromString({
