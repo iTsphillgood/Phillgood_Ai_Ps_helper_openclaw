@@ -5,6 +5,7 @@
  * a notification and can approve or deny the request.
  */
 
+import { randomBytes } from "node:crypto";
 import type { PendingApproval } from "../settings.js";
 
 export type { PendingApproval };
@@ -32,7 +33,8 @@ export type CreateApprovalParams = {
  */
 export function generateApprovalId(type: ApprovalType): string {
   const timestamp = Date.now();
-  const randomPart = Math.random().toString(36).substring(2, 6);
+  // Use cryptographically secure random bytes instead of Math.random()
+  const randomPart = randomBytes(2).toString("hex");
   return `${type}-${timestamp}-${randomPart}`;
 }
 
