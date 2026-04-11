@@ -1,0 +1,12 @@
+{
+  "name": "@openclaw/github-knowledge-skill",
+  "version": "1.0.0",
+  "description": "Convert local or remote Git repositories to Markdown.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "^0.15.0"
+  }
+}

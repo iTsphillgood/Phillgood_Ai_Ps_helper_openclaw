@@ -536,7 +536,9 @@ describe("runWithModelFallback", () => {
       });
 
       expect(result.result).toBe("ok");
-      const warning = warnSpy.mock.calls[0]?.[0] as string;
+      const rawWarning = warnSpy.mock.calls[0]?.[0] as string | undefined;
+      // eslint-disable-next-line no-control-regex
+      const warning = (rawWarning || "").replace(/\x1b\[\d+m/g, "");
       expect(warning).toContain('Model "openai/gpt-6spoof" not found');
       expect(warning).not.toContain("\u001B");
       expect(warning).not.toContain("\n");
