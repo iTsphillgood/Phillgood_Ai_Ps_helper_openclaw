@@ -79,6 +79,10 @@ export function ensureMemoryIndexSchema(params: {
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
 
+  // ⚡ Bolt: Compound index on (path, source) to optimize sync deletions
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_files_path_source ON files(path, source);`);
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
+
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
 }
 
