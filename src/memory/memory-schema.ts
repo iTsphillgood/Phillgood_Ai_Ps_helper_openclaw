@@ -78,6 +78,8 @@ export function ensureMemoryIndexSchema(params: {
   ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
+  // Bolt Optimization: Compound index for frequent AND queries (e.g., DELETE FROM chunks WHERE path = ? AND source = ?)
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
 
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
 }
