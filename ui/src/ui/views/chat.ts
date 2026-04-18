@@ -7,6 +7,7 @@ import {
   renderStreamingGroup,
 } from "../chat/grouped-render.ts";
 import { normalizeMessage, normalizeRoleForGrouping } from "../chat/message-normalizer.ts";
+import { generateUUID } from "../uuid.ts";
 import { icons } from "../icons.ts";
 import { detectTextDirection } from "../text-direction.ts";
 import type { SessionsListResult } from "../types.ts";
@@ -160,7 +161,7 @@ function renderFallbackIndicator(status: FallbackIndicatorStatus | null | undefi
 }
 
 function generateAttachmentId(): string {
-  return `att-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `att-${generateUUID()}`;
 }
 
 function handlePaste(e: ClipboardEvent, props: ChatProps) {
