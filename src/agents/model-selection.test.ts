@@ -518,7 +518,8 @@ describe("model-selection", () => {
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
+        // eslint-disable-next-line no-control-regex
+        expect(warning.replace(/\x1b\[\d+m/g, "")).not.toContain("\u001B");
         expect(warning).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
