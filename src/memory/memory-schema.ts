@@ -76,7 +76,10 @@ export function ensureMemoryIndexSchema(params: {
 
   ensureColumn(params.db, "files", "source", "TEXT NOT NULL DEFAULT 'memory'");
   ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
-  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
+  // Added compound index to optimize frequent specific DELETE and SELECT operations in sync loops.
+  // Using path as the leading column allows us to rely on it as a drop-in replacement for the
+  // previous standalone idx_chunks_path index.
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
 
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
