@@ -76,7 +76,13 @@ export function ensureMemoryIndexSchema(params: {
 
   ensureColumn(params.db, "files", "source", "TEXT NOT NULL DEFAULT 'memory'");
   ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
-  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
+
+  // ⚡ Bolt Optimization: Drop legacy standalone index to reduce write overhead.
+  params.db.exec(`DROP INDEX IF EXISTS idx_chunks_path;`);
+
+  // ⚡ Bolt Optimization: Use a compound index (path, source) instead of separate indices
+  // to avoid O(N) full index/table scans in sync loop operations for `DELETE FROM chunks WHERE path = ? AND source = ?`.
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
 
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
