@@ -1,4 +1,5 @@
 import { html, nothing } from "lit";
+import { generateUUID } from "../uuid.ts";
 import { ref } from "lit/directives/ref.js";
 import { repeat } from "lit/directives/repeat.js";
 import {
@@ -160,7 +161,7 @@ function renderFallbackIndicator(status: FallbackIndicatorStatus | null | undefi
 }
 
 function generateAttachmentId(): string {
-  return `att-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `att-${generateUUID()}`;
 }
 
 function handlePaste(e: ClipboardEvent, props: ChatProps) {
