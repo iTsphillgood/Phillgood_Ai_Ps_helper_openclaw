@@ -36,6 +36,9 @@ export function formatTokenCount(value?: number): string {
 }
 
 export function formatUsd(value?: number): string | undefined {
+  if (value === 0) {
+    return "Free";
+  }
   if (value === undefined || !Number.isFinite(value)) {
     return undefined;
   }
