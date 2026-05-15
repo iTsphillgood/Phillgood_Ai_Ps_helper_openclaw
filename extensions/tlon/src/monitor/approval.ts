@@ -32,7 +32,7 @@ export type CreateApprovalParams = {
  */
 export function generateApprovalId(type: ApprovalType): string {
   const timestamp = Date.now();
-  const randomPart = Math.random().toString(36).substring(2, 6);
+  const randomPart = crypto.randomUUID().substring(0, 4);
   return `${type}-${timestamp}-${randomPart}`;
 }
 
