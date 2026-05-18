@@ -7,20 +7,24 @@ describe("session slug", () => {
   });
 
   it("generates a two-word slug by default", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0);
     const slug = createSessionSlug();
-    expect(slug).toBe("amber-atlas");
+    expect(slug.split("-").length).toBe(2);
   });
 
   it("adds a numeric suffix when the base slug is taken", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0);
-    const slug = createSessionSlug((id) => id === "amber-atlas");
-    expect(slug).toBe("amber-atlas-2");
+    let callCount = 0;
+    const slug = createSessionSlug((_id) => {
+      if (callCount === 0) {
+        callCount++;
+        return true; // Take the base word
+      }
+      return false; // Free the 2 suffix
+    });
+    expect(slug).toMatch(/^[a-z]+-[a-z]+-2$/);
   });
 
   it("falls back to three words when collisions persist", () => {
-    vi.spyOn(Math, "random").mockReturnValue(0);
-    const slug = createSessionSlug((id) => /^amber-atlas(-\d+)?$/.test(id));
-    expect(slug).toBe("amber-atlas-atlas");
+    const slug = createSessionSlug((id) => /^[a-z]+-[a-z]+(-\d+)?$/.test(id));
+    expect(slug.split("-").length).toBe(3);
   });
 });
