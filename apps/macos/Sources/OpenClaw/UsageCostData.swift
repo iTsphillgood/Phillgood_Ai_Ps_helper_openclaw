@@ -110,6 +110,7 @@ struct GatewayCostUsageSummary: Codable {
 enum CostUsageFormatting {
     static func formatUsd(_ value: Double?) -> String? {
         guard let value, value.isFinite else { return nil }
+        if value == 0.0 { return "Free" }
         if value >= 1 { return String(format: "$%.2f", value) }
         if value >= 0.01 { return String(format: "$%.2f", value) }
         return String(format: "$%.4f", value)
