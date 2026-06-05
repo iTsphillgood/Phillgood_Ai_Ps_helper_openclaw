@@ -1,0 +1,30 @@
+1. *Modify `src/memory/memory-schema.ts`.*
+   - Use `replace_with_git_merge_diff` to add the DROP INDEX statement for `idx_chunks_path` before creating the new compound index.
+```
+<<<<<<< SEARCH
+  ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
+=======
+  ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
+  params.db.exec(`DROP INDEX IF EXISTS idx_chunks_path;`);
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
+>>>>>>> REPLACE
+```
+2. *Verify modification.*
+   - Use `run_in_bash_session` to `cat src/memory/memory-schema.ts` to confirm the edit.
+3. *Run linters and tests.*
+   - Use `run_in_bash_session` to run `pnpm lint` and `npx vitest run src/memory` to verify changes.
+4. *Stage and commit changes.*
+   - Use `run_in_bash_session` to stage and commit: `git add src/memory/memory-schema.ts && git commit --amend --no-edit`
+5. *Complete pre-commit steps*
+   - Complete pre-commit steps to ensure proper testing, verification, review, and reflection are done.
+6. *Submit the change.*
+   - Submit the change using the `submit` tool with the exact PR title `⚡ Bolt: Optimize SQLite chunks path index` and the exact PR description:
+```
+💡 What: Replaced standalone idx_chunks_path index with compound idx_chunks_path_source on chunks(path, source) in SQLite schema and added DROP INDEX for cleanup.
+🎯 Why: Queries against the chunks table frequently filter by both path and source (e.g., DELETE FROM chunks WHERE path = ? AND source = ?). A compound index satisfies these queries more efficiently than individual indexes. Since the compound index naturally covers the prefix column (path), the standalone path index is redundant. Dropping it cleans up existing deployments.
+📊 Impact: Improves query performance for path + source queries and saves database space.
+🔬 Measurement: Codebase search for DELETE FROM chunks WHERE path = ? AND source = ? confirms usage.
+```
