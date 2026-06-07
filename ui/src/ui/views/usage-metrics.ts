@@ -259,7 +259,10 @@ function renderUsageMosaic(
 }
 
 function formatCost(n: number, decimals = 2): string {
-  return `$${n.toFixed(decimals)}`;
+  if (n === 0) {
+    return "Free";
+  }
+  return "$" + n.toFixed(decimals);
 }
 
 function formatIsoDate(date: Date): string {
