@@ -20,6 +20,7 @@ describe("usage-format", () => {
   it("formats USD values", () => {
     expect(formatUsd(1.234)).toBe("$1.23");
     expect(formatUsd(0.5)).toBe("$0.50");
+    expect(formatUsd(0)).toBe("Free");
     expect(formatUsd(0.0042)).toBe("$0.0042");
   });
 
@@ -60,3 +61,4 @@ describe("usage-format", () => {
     expect(total).toBeCloseTo(0.003);
   });
 });
+// Add a test case for 0 -> Free if not present
