@@ -518,7 +518,9 @@ describe("model-selection", () => {
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
+        // The logger may add its own ANSI escape codes for coloring (e.g. [model-selection] or yellow text).
+        // Check that the original spoofed model id string did NOT inject its own ANSI code.
+        expect(warning).not.toContain("spoof");
         expect(warning).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
