@@ -1,0 +1,5 @@
+## 2024-05-24 - Cost Logic Hardcoded to Display $0.00 Instead of Free
+
+**Vulnerability:** Cost displays were showing '$0.00' and other decimal amounts even for local zero-cost models, lacking clear indication that execution was free. The code also defaulted to expensive remote models (`claude-opus-4-6`) instead of free local ones.
+**Learning:** This repo utilizes a mixture of frontend (`ui/src/ui/views/usage-metrics.ts`), backend utilities (`src/utils/usage-format.ts`), and Swift code (`apps/macos/Sources/OpenClaw/UsageCostData.swift`) to parse and display usage. All formatting routines must intercept literal zero explicitly. In addition, defaults in `src/agents/defaults.ts` should prefer cost-free local models (`ollama`/`llama3.2`) to protect developers from accidental bill shock.
+**Prevention:** Always ensure usage tracking systems include a strict check for `0` and label it explicitly as "Free". Ensure the `DEFAULT_PROVIDER` and `DEFAULT_MODEL` variables reflect free, local alternatives when possible.
