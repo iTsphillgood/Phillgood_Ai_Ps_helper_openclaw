@@ -69,7 +69,7 @@ async function expectProbeFailureFallsBack({
       defaults: {
         model: {
           primary: "openai/gpt-4.1-mini",
-          fallbacks: ["anthropic/claude-haiku-3-5", "google/gemini-2-flash"],
+          fallbacks: ["anthropic/claude-haiku-3-5", "google/gemini-3.1-flash"],
         },
       },
     },
