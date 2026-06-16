@@ -1,0 +1,3 @@
+## 2026-01-30 - Surfacing Cost Implications in Config UI
+**Learning:** Users making configuration choices (like `gateway.mode`) benefit from immediate, inline feedback about the implications (e.g., cost), rather than relying on external documentation. Hardcoding specific UI hints for critical keys in generic form renderers is a viable pattern for high-impact micro-UX improvements when the schema doesn't support rich metadata.
+**Action:** When asked to improve UX for specific settings, consider injecting conditional UI hints directly into the form renderer if schema-driven UI hints are insufficient.

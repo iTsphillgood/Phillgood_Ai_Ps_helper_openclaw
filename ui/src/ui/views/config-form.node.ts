@@ -406,6 +406,7 @@ export function renderNode(params: {
             `,
             )}
           </div>
+          ${renderGatewayModeHint(key, resolvedValue)}
         </div>
       `;
     }
@@ -466,6 +467,7 @@ export function renderNode(params: {
             `,
             )}
           </div>
+          ${renderGatewayModeHint(key, resolvedValue)}
         </div>
       `;
     }
@@ -527,6 +529,18 @@ export function renderNode(params: {
       <div class="cfg-field__error">Unsupported type: ${type}. Use Raw mode.</div>
     </div>
   `;
+}
+
+function renderGatewayModeHint(key: string, value: unknown): TemplateResult | typeof nothing {
+  if (key === "gateway.mode" && value === "local") {
+    return html`
+      <div class="cfg-field__help" style="color: var(--ok); margin-top: 8px; display: flex; align-items: center; gap: 6px;">
+        <span>💰</span>
+        <strong>Cost Effective:</strong> Running locally avoids cloud API fees.
+      </div>
+    `;
+  }
+  return nothing;
 }
 
 function renderTextInput(params: {

@@ -458,4 +458,51 @@ describe("config form renderer", () => {
     removeButton?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     expect(onPatch).toHaveBeenCalledWith(["accounts"], {});
   });
+
+  it("renders cost effective hint for gateway.mode=local", () => {
+    const onPatch = vi.fn();
+    const container = document.createElement("div");
+    const schema = {
+      type: "object",
+      properties: {
+        gateway: {
+          type: "object",
+          properties: {
+            mode: {
+              type: "string",
+              enum: ["local", "remote"],
+              default: "local",
+            },
+          },
+        },
+      },
+    };
+    const analysis = analyzeConfigSchema(schema);
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: { gateway: { mode: "local" } },
+        onPatch,
+      }),
+      container,
+    );
+
+    expect(container.textContent).toContain("Cost Effective");
+    expect(container.textContent).toContain("Running locally avoids cloud API fees");
+
+    // Test that it disappears when not local
+    render(
+      renderConfigForm({
+        schema: analysis.schema,
+        uiHints: {},
+        unsupportedPaths: analysis.unsupportedPaths,
+        value: { gateway: { mode: "remote" } },
+        onPatch,
+      }),
+      container,
+    );
+    expect(container.textContent).not.toContain("Cost Effective");
+  });
 });
