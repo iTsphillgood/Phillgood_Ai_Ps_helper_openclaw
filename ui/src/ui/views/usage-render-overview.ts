@@ -486,7 +486,7 @@ function renderUsageInsights(
         </div>
         <div class="usage-summary-card">
           <div class="usage-summary-title">
-            Avg Cost / Msg
+            Avg Cost / Msg${showCostHint ? "*" : ""}
             <span class="usage-summary-hint" title=${costHint}>?</span>
           </div>
           <div class="usage-summary-value">${formatCost(avgCost, 4)}</div>
@@ -538,6 +538,15 @@ function renderUsageInsights(
         ${renderPeakErrorList("Peak Error Days", errorDays, "No error data")}
         ${renderPeakErrorList("Peak Error Hours", errorHours, "No error data")}
       </div>
+      ${
+        showCostHint
+          ? html`
+              <div class="cost-breakdown-note" style="padding: 0 20px 20px; margin-top: -8px">
+                * Cost data is missing for some or all sessions in this range.
+              </div>
+            `
+          : ""
+      }
     </section>
   `;
 }
