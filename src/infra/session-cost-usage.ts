@@ -804,8 +804,8 @@ export async function loadSessionUsageTimeSeries(params: {
     let downsampledCumulativeTokens = 0;
     let downsampledCumulativeCost = 0;
     for (let i = 0; i < sortedPoints.length; i += step) {
-      const bucket = sortedPoints.slice(i, i + step);
-      const bucketLast = bucket[bucket.length - 1];
+      const end = Math.min(i + step, sortedPoints.length);
+      const bucketLast = sortedPoints[end - 1];
       if (!bucketLast) {
         continue;
       }
@@ -816,7 +816,11 @@ export async function loadSessionUsageTimeSeries(params: {
       let bucketCacheWrite = 0;
       let bucketTotalTokens = 0;
       let bucketCost = 0;
-      for (const point of bucket) {
+      for (let j = i; j < end; j++) {
+        const point = sortedPoints[j];
+        if (!point) {
+          continue;
+        }
         bucketInput += point.input;
         bucketOutput += point.output;
         bucketCacheRead += point.cacheRead;
