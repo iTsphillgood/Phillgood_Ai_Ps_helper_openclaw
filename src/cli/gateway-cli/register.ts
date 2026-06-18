@@ -61,7 +61,7 @@ function resolveGatewayRpcOptions<T extends { token?: string; password?: string 
 }
 
 function renderCostUsageSummary(summary: CostUsageSummary, days: number, rich: boolean): string[] {
-  const totalCost = formatUsd(summary.totals.totalCost) ?? "$0.00";
+  const totalCost = formatUsd(summary.totals.totalCost) ?? "Free";
   const totalTokens = formatTokenCount(summary.totals.totalTokens) ?? "0";
   const lines = [
     colorize(rich, theme.heading, `Usage cost (${days} days)`),
@@ -76,7 +76,7 @@ function renderCostUsageSummary(summary: CostUsageSummary, days: number, rich: b
 
   const latest = summary.daily.at(-1);
   if (latest) {
-    const latestCost = formatUsd(latest.totalCost) ?? "$0.00";
+    const latestCost = formatUsd(latest.totalCost) ?? "Free";
     const latestTokens = formatTokenCount(latest.totalTokens) ?? "0";
     lines.push(
       `${colorize(rich, theme.muted, "Latest day:")} ${latest.date} · ${latestCost} · ${latestTokens} tokens`,
