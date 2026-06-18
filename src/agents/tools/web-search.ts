@@ -457,7 +457,7 @@ type GeminiGroundingResponse = {
   };
 };
 
-const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash";
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
 function resolveSearchConfig(cfg?: OpenClawConfig): WebSearchConfig {
