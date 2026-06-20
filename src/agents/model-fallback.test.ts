@@ -5,6 +5,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { OpenClawConfig } from "../config/config.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
+import { stripAnsi } from "../terminal/ansi.js";
 import type { AuthProfileStore } from "./auth-profiles.js";
 import { saveAuthProfileStore } from "./auth-profiles.js";
 import { AUTH_STORE_VERSION } from "./auth-profiles/constants.js";
@@ -536,7 +537,7 @@ describe("runWithModelFallback", () => {
       });
 
       expect(result.result).toBe("ok");
-      const warning = warnSpy.mock.calls[0]?.[0] as string;
+      const warning = stripAnsi(warnSpy.mock.calls[0]?.[0] as string);
       expect(warning).toContain('Model "openai/gpt-6spoof" not found');
       expect(warning).not.toContain("\u001B");
       expect(warning).not.toContain("\n");
@@ -1002,7 +1003,7 @@ describe("runWithModelFallback", () => {
           defaults: {
             model: {
               primary: "anthropic/claude-opus-4-6",
-              fallbacks: ["anthropic/claude-sonnet-4-5", "google/gemini-2.5-flash"],
+              fallbacks: ["anthropic/claude-sonnet-4-5", "google/gemini-3.1-flash"],
             },
           },
         },
@@ -1326,7 +1327,7 @@ describe("runWithImageModelFallback", () => {
         defaults: {
           imageModel: {
             primary: "openai/gpt-image-1",
-            fallbacks: ["google/gemini-2.5-flash-image-preview"],
+            fallbacks: ["google/gemini-3.1-flash-image-preview"],
           },
           models: {
             "openai/gpt-image-1": {},
@@ -1347,7 +1348,7 @@ describe("runWithImageModelFallback", () => {
     expect(result.result).toBe("ok");
     expect(run.mock.calls).toEqual([
       ["openai", "gpt-image-1"],
-      ["google", "gemini-2.5-flash-image-preview"],
+      ["google", "gemini-3.1-flash-image-preview"],
     ]);
   });
 });

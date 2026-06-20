@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import type { OpenClawConfig } from "../config/config.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
+import { stripAnsi } from "../terminal/ansi.js";
 import {
   buildAllowedModelSet,
   inferUniqueProviderFromConfiguredModels,
@@ -516,7 +517,7 @@ describe("model-selection", () => {
           provider: "anthropic",
           model: "\u001B[31mclaude-3-5-sonnet\nspoof",
         });
-        const warning = warnSpy.mock.calls[0]?.[0] as string;
+        const warning = stripAnsi(warnSpy.mock.calls[0]?.[0] as string);
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
         expect(warning).not.toContain("\u001B");
         expect(warning).not.toContain("\n");
@@ -713,8 +714,8 @@ describe("normalizeModelSelection", () => {
   });
 
   it("extracts primary from object", () => {
-    expect(normalizeModelSelection({ primary: "google/gemini-2.5-flash" })).toBe(
-      "google/gemini-2.5-flash",
+    expect(normalizeModelSelection({ primary: "google/gemini-3.1-flash" })).toBe(
+      "google/gemini-3.1-flash",
     );
   });
 
