@@ -41,18 +41,18 @@ export const modelsToTest: ModelConfiguration[] = [
     config: {},
   },
   {
-    model: googleAI.model("gemini-2.5-pro"),
-    name: "gemini-2.5-pro-thinking",
+    model: googleAI.model("gemini-3.1-pro"),
+    name: "gemini-3.1-pro-thinking",
     config: { thinkingConfig: { thinkingBudget: 1000 } },
   },
   {
-    model: googleAI.model("gemini-2.5-flash"),
-    name: "gemini-2.5-flash",
+    model: googleAI.model("gemini-3.1-flash"),
+    name: "gemini-3.1-flash",
     config: { thinkingConfig: { thinkingBudget: 0 } },
   },
   {
-    model: googleAI.model("gemini-2.5-flash-lite"),
-    name: "gemini-2.5-flash-lite",
+    model: googleAI.model("gemini-3.1-flash-lite"),
+    name: "gemini-3.1-flash-lite",
     config: { thinkingConfig: { thinkingBudget: 0 } },
   },
   {
