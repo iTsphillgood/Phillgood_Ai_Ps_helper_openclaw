@@ -76,7 +76,13 @@ export function ensureMemoryIndexSchema(params: {
 
   ensureColumn(params.db, "files", "source", "TEXT NOT NULL DEFAULT 'memory'");
   ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
-  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
+
+  // Drop the old standalone path index if it exists to clean up for the compound index
+  params.db.exec(`DROP INDEX IF EXISTS idx_chunks_path;`);
+
+  // Replace standalone idx_chunks_path with a compound index (path, source)
+  // which naturally satisfies path prefix queries and is more efficient for compound filtering
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
 
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
