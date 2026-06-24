@@ -607,22 +607,38 @@ function renderSessionsCard(
   };
 
   // Helper to get session value (filtered by days if selected)
+  // Bolt Optimization: Convert to Set for O(1) lookups instead of O(N) Array.includes
+  const selectedDaysSet = selectedDays.length > 0 ? new Set(selectedDays) : null;
+
+  // Bolt Optimization: Memoize the session value to avoid recalculating during O(N*logN) sorting pass
+  const sessionValueCache = new Map<string, number>();
+
   const getSessionValue = (s: UsageSessionEntry): number => {
+    const cached = sessionValueCache.get(s.key);
+    if (cached !== undefined) {
+      return cached;
+    }
+
+    let value = 0;
     const usage = s.usage;
-    if (!usage) {
-      return 0;
+    if (usage) {
+      if (selectedDaysSet && usage.dailyBreakdown && usage.dailyBreakdown.length > 0) {
+        let tokens = 0;
+        let cost = 0;
+        for (const d of usage.dailyBreakdown) {
+          if (selectedDaysSet.has(d.date)) {
+            tokens += d.tokens;
+            cost += d.cost;
+          }
+        }
+        value = isTokenMode ? tokens : cost;
+      } else {
+        value = isTokenMode ? (usage.totalTokens ?? 0) : (usage.totalCost ?? 0);
+      }
     }
 
-    // If days are selected and session has daily breakdown, compute filtered total
-    if (selectedDays.length > 0 && usage.dailyBreakdown && usage.dailyBreakdown.length > 0) {
-      const filteredDays = usage.dailyBreakdown.filter((d) => selectedDays.includes(d.date));
-      return isTokenMode
-        ? filteredDays.reduce((sum, d) => sum + d.tokens, 0)
-        : filteredDays.reduce((sum, d) => sum + d.cost, 0);
-    }
-
-    // Otherwise use total
-    return isTokenMode ? (usage.totalTokens ?? 0) : (usage.totalCost ?? 0);
+    sessionValueCache.set(s.key, value);
+    return value;
   };
 
   const sortedSessions = [...sessions].toSorted((a, b) => {
