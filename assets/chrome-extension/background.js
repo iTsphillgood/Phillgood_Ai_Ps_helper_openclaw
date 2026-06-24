@@ -372,7 +372,7 @@ function sendToRelay(payload) {
 function ensureGatewayHandshakeStarted(payload) {
   if (relayConnectRequestId) return
   const nonce = typeof payload?.nonce === 'string' ? payload.nonce.trim() : ''
-  relayConnectRequestId = `ext-connect-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`
+  relayConnectRequestId = `ext-connect-${Date.now()}-${crypto.randomUUID().replaceAll("-", "").slice(0, 6)}`
   sendToRelay({
     type: 'req',
     id: relayConnectRequestId,
