@@ -1,0 +1,4 @@
+## 2025-05-18 - Compound SQLite Indexes for Repeated path+source Lookups
+
+**Learning:** In the memory management code, there are numerous queries filtering by `path = ? AND source = ?` (especially DELETE and SELECT operations). Currently, there are separate indexes `idx_chunks_path` on `chunks(path)` and `idx_chunks_source` on `chunks(source)`. Adding a compound index on `(path, source)` and dropping the standalone prefix index `idx_chunks_path` optimizes these queries without overhead, as the compound index naturally satisfies queries on just the prefix `path`.
+**Action:** Replace `idx_chunks_path` with `idx_chunks_path_source` on `(path, source)` and explicitly drop `idx_chunks_path` for clean migrations. Leave `idx_chunks_source` intact since the compound index does not satisfy queries solely filtering by `source`.
