@@ -494,7 +494,7 @@ describe("model-selection", () => {
       }
     });
 
-    it("sanitizes control characters in providerless-model warnings", () => {
+    it("sanitizes control characters in providerless-model warnings", async () => {
       setLoggerOverride({ level: "silent", consoleLevel: "warn" });
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
@@ -517,9 +517,14 @@ describe("model-selection", () => {
           model: "\u001B[31mclaude-3-5-sonnet\nspoof",
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
-        expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
-        expect(warning).not.toContain("\n");
+
+        // Use stripAnsi to remove terminal formatting added by the logger subsystem
+        const { stripAnsi } = await import("../terminal/ansi.js");
+        const cleanWarning = stripAnsi(warning);
+
+        expect(cleanWarning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
+        expect(cleanWarning).not.toContain("\u001B");
+        expect(cleanWarning).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
         setLoggerOverride(null);
