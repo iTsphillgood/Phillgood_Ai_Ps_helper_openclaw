@@ -606,23 +606,34 @@ function renderSessionsCard(
     return parts;
   };
 
+  const getSessionValueCache = new Map<UsageSessionEntry, number>();
+
   // Helper to get session value (filtered by days if selected)
   const getSessionValue = (s: UsageSessionEntry): number => {
+    if (getSessionValueCache.has(s)) {
+      return getSessionValueCache.get(s)!;
+    }
+
     const usage = s.usage;
     if (!usage) {
+      getSessionValueCache.set(s, 0);
       return 0;
     }
 
+    let val = 0;
     // If days are selected and session has daily breakdown, compute filtered total
     if (selectedDays.length > 0 && usage.dailyBreakdown && usage.dailyBreakdown.length > 0) {
       const filteredDays = usage.dailyBreakdown.filter((d) => selectedDays.includes(d.date));
-      return isTokenMode
+      val = isTokenMode
         ? filteredDays.reduce((sum, d) => sum + d.tokens, 0)
         : filteredDays.reduce((sum, d) => sum + d.cost, 0);
+    } else {
+      // Otherwise use total
+      val = isTokenMode ? (usage.totalTokens ?? 0) : (usage.totalCost ?? 0);
     }
 
-    // Otherwise use total
-    return isTokenMode ? (usage.totalTokens ?? 0) : (usage.totalCost ?? 0);
+    getSessionValueCache.set(s, val);
+    return val;
   };
 
   const sortedSessions = [...sessions].toSorted((a, b) => {
