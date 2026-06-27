@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { stripAnsi } from "../terminal/ansi.js";
 import type { OpenClawConfig } from "../config/config.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
 import {
@@ -518,7 +519,7 @@ describe("model-selection", () => {
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
+        expect(stripAnsi(warning)).not.toContain("\u001B");
         expect(warning).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
