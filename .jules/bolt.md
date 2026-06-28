@@ -1,0 +1,3 @@
+## 2026-06-27 - Local Provider and Cost Display Optimization
+**Learning:** The default model provider heavily influences the friction of local testing and first-time usage. Transitioning the default provider to `ollama` (and `llama3.2` model) enables out-of-the-box local execution. Additionally, when using cost-free local models, the UI historically displayed `$0.00`, which fails to effectively communicate the zero-cost nature of the execution to the user.
+**Action:** When updating local execution defaults to zero-cost models, ensure that formatting utilities (like `formatCost`) explicitly handle and render zero-value amounts as 'Free' to improve UX clarity and reduce confusion over micro-costs.
