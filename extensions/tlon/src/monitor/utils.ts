@@ -78,6 +78,7 @@ export function formatModelName(modelString?: string | null): string {
     "gpt-4-turbo": "GPT-4 Turbo",
     "gpt-4": "GPT-4",
     "gemini-2.0-flash": "Gemini 2.0 Flash",
+    "gemini-3.1-flash": "Gemini 3.1 Flash",
     "gemini-pro": "Gemini Pro",
   };
 
