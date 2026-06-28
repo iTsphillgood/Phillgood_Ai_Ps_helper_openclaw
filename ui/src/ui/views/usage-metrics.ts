@@ -259,6 +259,7 @@ function renderUsageMosaic(
 }
 
 function formatCost(n: number, decimals = 2): string {
+  if (n === 0) return "Free";
   return `$${n.toFixed(decimals)}`;
 }
 
