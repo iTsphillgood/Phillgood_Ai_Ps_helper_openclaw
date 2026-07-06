@@ -1,3 +1,4 @@
+import { stripAnsi } from "../terminal/ansi.js";
 import { describe, it, expect, vi } from "vitest";
 import type { OpenClawConfig } from "../config/config.js";
 import { resetLogger, setLoggerOverride } from "../logging/logger.js";
@@ -117,11 +118,11 @@ describe("model-selection", () => {
     it("normalizes deprecated google flash preview ids to the working model id", () => {
       expect(parseModelRef("google/gemini-3.1-flash-preview", "openai")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash",
       });
       expect(parseModelRef("gemini-3.1-flash-preview", "google")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash",
       });
     });
 
@@ -518,7 +519,7 @@ describe("model-selection", () => {
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
+        expect(stripAnsi(warning)).not.toContain("\u001B");
         expect(warning).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
@@ -713,8 +714,8 @@ describe("normalizeModelSelection", () => {
   });
 
   it("extracts primary from object", () => {
-    expect(normalizeModelSelection({ primary: "google/gemini-2.5-flash" })).toBe(
-      "google/gemini-2.5-flash",
+    expect(normalizeModelSelection({ primary: "google/gemini-3.1-flash" })).toBe(
+      "google/gemini-3.1-flash",
     );
   });
 

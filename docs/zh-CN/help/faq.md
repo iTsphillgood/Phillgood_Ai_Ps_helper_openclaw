@@ -1949,7 +1949,7 @@ Model "provider/model" is not allowed. Use /model to list available models.
 - `gpt` → `openai/gpt-5.2`
 - `gpt-mini` → `openai/gpt-5-mini`
 - `gemini` → `google/gemini-3-pro-preview`
-- `gemini-flash` → `google/gemini-3-flash-preview`
+- `gemini-flash` → `google/gemini-3.1-flash`
 
 如果你设置了同名的自定义别名，你的值优先。
 

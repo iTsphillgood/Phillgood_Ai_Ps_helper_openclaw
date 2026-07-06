@@ -134,10 +134,10 @@ describe("describeImageWithModel", () => {
   it("normalizes deprecated google flash ids before lookup and keeps profile auth selection", async () => {
     const findMock = vi.fn((provider: string, modelId: string) => {
       expect(provider).toBe("google");
-      expect(modelId).toBe("gemini-3-flash-preview");
+      expect(modelId).toBe("gemini-3.1-flash");
       return {
         provider: "google",
-        id: "gemini-3-flash-preview",
+        id: "gemini-3.1-flash",
         input: ["text", "image"],
         baseUrl: "https://generativelanguage.googleapis.com/v1beta",
       };
@@ -147,7 +147,7 @@ describe("describeImageWithModel", () => {
       role: "assistant",
       api: "google-generative-ai",
       provider: "google",
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.1-flash",
       stopReason: "stop",
       timestamp: Date.now(),
       content: [{ type: "text", text: "flash ok" }],
@@ -170,7 +170,7 @@ describe("describeImageWithModel", () => {
 
     expect(result).toEqual({
       text: "flash ok",
-      model: "gemini-3-flash-preview",
+      model: "gemini-3.1-flash",
     });
     expect(findMock).toHaveBeenCalledOnce();
     expect(getApiKeyForModelMock).toHaveBeenCalledWith(

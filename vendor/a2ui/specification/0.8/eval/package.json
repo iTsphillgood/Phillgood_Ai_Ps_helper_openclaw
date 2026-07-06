@@ -7,7 +7,7 @@
     "build": "tsc",
     "eval": "dotenv -- tsx src/index.ts",
     "evalAll": "pnpm run eval",
-    "evalGemini": "pnpm run eval -- --model=gemini-2.5-flash --prompt=travelItinerary",
+    "evalGemini": "pnpm run eval -- --model=gemini-3.1-flash --prompt=travelItinerary",
     "evalGpt": "pnpm run eval -- --model=gpt-5-mini --prompt=travelItinerary",
     "evalClaude": "pnpm run eval -- --model=claude-4-sonnet --prompt=travelItinerary",
     "start": "genkit start",

@@ -130,7 +130,7 @@ describe("pi embedded model e2e smoke", () => {
   it("builds a google forward-compat fallback for gemini-3.1-flash-lite-preview", () => {
     mockDiscoveredModel({
       provider: "google",
-      modelId: "gemini-3-flash-preview",
+      modelId: "gemini-3.1-flash",
       templateModel: {
         ...GOOGLE_GEMINI_CLI_FLASH_TEMPLATE_MODEL,
         provider: "google",
