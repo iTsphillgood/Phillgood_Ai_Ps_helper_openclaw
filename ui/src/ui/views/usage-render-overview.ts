@@ -607,6 +607,8 @@ function renderSessionsCard(
   };
 
   // Helper to get session value (filtered by days if selected)
+  const selectedDaysSet = new Set(selectedDays);
+
   const getSessionValue = (s: UsageSessionEntry): number => {
     const usage = s.usage;
     if (!usage) {
@@ -614,32 +616,41 @@ function renderSessionsCard(
     }
 
     // If days are selected and session has daily breakdown, compute filtered total
-    if (selectedDays.length > 0 && usage.dailyBreakdown && usage.dailyBreakdown.length > 0) {
-      const filteredDays = usage.dailyBreakdown.filter((d) => selectedDays.includes(d.date));
-      return isTokenMode
-        ? filteredDays.reduce((sum, d) => sum + d.tokens, 0)
-        : filteredDays.reduce((sum, d) => sum + d.cost, 0);
+    if (selectedDaysSet.size > 0 && usage.dailyBreakdown && usage.dailyBreakdown.length > 0) {
+      let sum = 0;
+      for (const d of usage.dailyBreakdown) {
+        if (selectedDaysSet.has(d.date)) {
+          sum += isTokenMode ? d.tokens : d.cost;
+        }
+      }
+      return sum;
     }
 
     // Otherwise use total
     return isTokenMode ? (usage.totalTokens ?? 0) : (usage.totalCost ?? 0);
   };
 
-  const sortedSessions = [...sessions].toSorted((a, b) => {
-    switch (sessionSort) {
-      case "recent":
-        return (b.updatedAt ?? 0) - (a.updatedAt ?? 0);
-      case "messages":
-        return (b.usage?.messageCounts?.total ?? 0) - (a.usage?.messageCounts?.total ?? 0);
-      case "errors":
-        return (b.usage?.messageCounts?.errors ?? 0) - (a.usage?.messageCounts?.errors ?? 0);
-      case "cost":
-        return getSessionValue(b) - getSessionValue(a);
-      case "tokens":
-      default:
-        return getSessionValue(b) - getSessionValue(a);
-    }
-  });
+  const sessionsWithValue = sessions.map((s) => ({
+    s,
+    val: getSessionValue(s),
+  }));
+
+  const sortedSessions = sessionsWithValue
+    .toSorted((a, b) => {
+      switch (sessionSort) {
+        case "recent":
+          return (b.s.updatedAt ?? 0) - (a.s.updatedAt ?? 0);
+        case "messages":
+          return (b.s.usage?.messageCounts?.total ?? 0) - (a.s.usage?.messageCounts?.total ?? 0);
+        case "errors":
+          return (b.s.usage?.messageCounts?.errors ?? 0) - (a.s.usage?.messageCounts?.errors ?? 0);
+        case "cost":
+        case "tokens":
+        default:
+          return b.val - a.val;
+      }
+    })
+    .map((x) => x.s);
   const sortedWithDir = sessionSortDir === "asc" ? sortedSessions.toReversed() : sortedSessions;
 
   const totalValue = sortedWithDir.reduce((sum, session) => sum + getSessionValue(session), 0);
