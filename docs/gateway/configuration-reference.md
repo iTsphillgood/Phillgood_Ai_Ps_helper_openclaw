@@ -871,7 +871,7 @@ Time format in system prompt. Default: `auto` (OS preference).
       },
       imageModel: {
         primary: "openrouter/qwen/qwen-2.5-vl-72b-instruct:free",
-        fallbacks: ["openrouter/google/gemini-2.0-flash-vision:free"],
+        fallbacks: ["openrouter/google/gemini-3.1-flash-vision:free"],
       },
       pdfModel: {
         primary: "anthropic/claude-opus-4-6",
@@ -917,7 +917,7 @@ Time format in system prompt. Default: `auto` (OS preference).
 | `gpt`               | `openai/gpt-5.4`                       |
 | `gpt-mini`          | `openai/gpt-5-mini`                    |
 | `gemini`            | `google/gemini-3.1-pro-preview`        |
-| `gemini-flash`      | `google/gemini-3-flash-preview`        |
+| `gemini-flash`      | `google/gemini-3.1-flash`        |
 | `gemini-flash-lite` | `google/gemini-3.1-flash-lite-preview` |
 
 Your configured aliases always win over defaults.
@@ -1856,7 +1856,7 @@ Configures inbound media understanding (image/audio/video):
       video: {
         enabled: true,
         maxBytes: 52428800,
-        models: [{ provider: "google", model: "gemini-3-flash-preview" }],
+        models: [{ provider: "google", model: "gemini-3.1-flash" }],
       },
     },
   },

@@ -161,7 +161,7 @@ openclaw models list | grep venice
 | `openai-gpt-52`          | GPT-5.2           | 262k            | 推理       |
 | `openai-gpt-52-codex`    | GPT-5.2 Codex     | 262k            | 推理，视觉 |
 | `gemini-3-pro-preview`   | Gemini 3 Pro      | 202k            | 推理，视觉 |
-| `gemini-3-flash-preview` | Gemini 3 Flash    | 262k            | 推理，视觉 |
+| `gemini-3.1-flash` | Gemini 3 Flash    | 262k            | 推理，视觉 |
 | `grok-41-fast`           | Grok 4.1 Fast     | 262k            | 推理，视觉 |
 | `grok-code-fast-1`       | Grok Code Fast 1  | 262k            | 推理，编程 |
 | `kimi-k2-thinking`       | Kimi K2 Thinking  | 262k            | 推理       |
