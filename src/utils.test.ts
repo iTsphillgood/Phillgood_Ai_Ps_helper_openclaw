@@ -135,6 +135,34 @@ describe("jidToE164", () => {
       });
     });
   });
+
+  it("caches LID mapping results", () => {
+    const authDir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-auth-cache-"));
+    // Use a unique LID for each run to avoid cache collisions in watch mode
+    const uniqueId = Math.floor(Math.random() * 1000000);
+    const lid = `${uniqueId}@lid`;
+    const mappingPath = path.join(authDir, `lid-mapping-${uniqueId}_reverse.json`);
+    fs.writeFileSync(mappingPath, JSON.stringify("5550000"));
+
+    const readSpy = vi.spyOn(fs, "readFileSync");
+
+    try {
+      // First call - should read from file
+      const res1 = jidToE164(lid, { authDir });
+      expect(res1).toBe("+5550000");
+      expect(readSpy).toHaveBeenCalledWith(mappingPath, "utf8");
+
+      readSpy.mockClear();
+
+      // Second call - should use cache
+      const res2 = jidToE164(lid, { authDir });
+      expect(res2).toBe("+5550000");
+      expect(readSpy).not.toHaveBeenCalledWith(mappingPath, "utf8");
+    } finally {
+      readSpy.mockRestore();
+      fs.rmSync(authDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("resolveConfigDir", () => {
