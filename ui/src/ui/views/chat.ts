@@ -529,7 +529,29 @@ function groupMessages(items: ChatItem[]): Array<ChatItem | MessageGroup> {
   return result;
 }
 
+let buildChatItemsCache: {
+  messages: unknown[];
+  toolMessages: unknown[];
+  showThinking: boolean;
+  stream: string | null;
+  streamStartedAt: number | null;
+  sessionKey: string;
+  result: Array<ChatItem | MessageGroup>;
+} | null = null;
+
 function buildChatItems(props: ChatProps): Array<ChatItem | MessageGroup> {
+  if (
+    buildChatItemsCache &&
+    buildChatItemsCache.messages === props.messages &&
+    buildChatItemsCache.toolMessages === props.toolMessages &&
+    buildChatItemsCache.showThinking === props.showThinking &&
+    buildChatItemsCache.stream === props.stream &&
+    buildChatItemsCache.streamStartedAt === props.streamStartedAt &&
+    buildChatItemsCache.sessionKey === props.sessionKey
+  ) {
+    return buildChatItemsCache.result;
+  }
+
   const items: ChatItem[] = [];
   const history = Array.isArray(props.messages) ? props.messages : [];
   const tools = Array.isArray(props.toolMessages) ? props.toolMessages : [];
@@ -610,7 +632,19 @@ function buildChatItems(props: ChatProps): Array<ChatItem | MessageGroup> {
     }
   }
 
-  return groupMessages(items);
+  const result = groupMessages(items);
+
+  buildChatItemsCache = {
+    messages: props.messages,
+    toolMessages: props.toolMessages,
+    showThinking: props.showThinking,
+    stream: props.stream,
+    streamStartedAt: props.streamStartedAt,
+    sessionKey: props.sessionKey,
+    result,
+  };
+
+  return result;
 }
 
 function messageKey(message: unknown, index: number): string {
