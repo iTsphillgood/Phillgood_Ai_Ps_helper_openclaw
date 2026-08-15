@@ -30,9 +30,11 @@ export type CreateApprovalParams = {
 /**
  * Generate a unique approval ID in the format: {type}-{timestamp}-{shortHash}
  */
+import { randomUUID } from "node:crypto";
+
 export function generateApprovalId(type: ApprovalType): string {
   const timestamp = Date.now();
-  const randomPart = Math.random().toString(36).substring(2, 6);
+  const randomPart = randomUUID().substring(0, 4);
   return `${type}-${timestamp}-${randomPart}`;
 }
 
