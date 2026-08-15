@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import {
   createWebhookInFlightLimiter,
@@ -111,10 +111,11 @@ function safeEqualSecret(aRaw: string, bRaw: string): boolean {
   }
   const bufA = Buffer.from(a, "utf8");
   const bufB = Buffer.from(b, "utf8");
-  if (bufA.length !== bufB.length) {
-    return false;
-  }
-  return timingSafeEqual(bufA, bufB);
+
+  // Hash inputs first to ensure constant length for comparison
+  const secureHash = (buf: Buffer) => createHash("sha256").update(buf).digest();
+
+  return timingSafeEqual(secureHash(bufA), secureHash(bufB));
 }
 
 export async function handleBlueBubblesWebhookRequest(
