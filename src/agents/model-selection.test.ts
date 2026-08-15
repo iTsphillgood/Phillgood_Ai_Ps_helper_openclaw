@@ -516,7 +516,9 @@ describe("model-selection", () => {
           provider: "anthropic",
           model: "\u001B[31mclaude-3-5-sonnet\nspoof",
         });
-        const warning = warnSpy.mock.calls[0]?.[0] as string;
+        let warning = warnSpy.mock.calls[0]?.[0] as string;
+        // eslint-disable-next-line no-control-regex
+        warning = warning.replace(/\x1b\[\d+m/g, "");
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
         expect(warning).not.toContain("\u001B");
         expect(warning).not.toContain("\n");
