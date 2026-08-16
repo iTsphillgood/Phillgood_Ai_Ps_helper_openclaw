@@ -59,13 +59,16 @@ export function extractThinking(message: unknown): string | null {
 
   // Back-compat: older logs may still have <think> tags inside text blocks.
   const rawText = extractRawText(message);
-  if (!rawText) {
+  if (!rawText || rawText.search(/<\s*think/i) === -1) {
     return null;
   }
-  const matches = [
-    ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
-  ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+  const extracted: string[] = [];
+  for (const m of rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi)) {
+    const text = (m[1] ?? "").trim();
+    if (text) {
+      extracted.push(text);
+    }
+  }
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
