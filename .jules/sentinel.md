@@ -1,0 +1,4 @@
+## 2025-03-21 - Avoiding Early Returns in timingSafeEqual Comparisons
+**Vulnerability:** Several webhook and stream token validation functions in `extensions/voice-call/src` leaked string lengths. They compared string lengths and returned early (using dummy buffers to pad the timing) before calling `crypto.timingSafeEqual`, which allows attackers to deduce the length of expected secrets through timing attacks.
+**Learning:** Using a dummy buffer (e.g. `Buffer.alloc(1)`) with `crypto.timingSafeEqual` does not effectively neutralize timing attacks because the dummy comparison is an $O(1)$ operation that is substantially faster than an $O(N)$ string comparison.
+**Prevention:** Always hash both inputs to a fixed length (e.g., using `crypto.createHash('sha256')`) before comparing them with `crypto.timingSafeEqual()`, completely eliminating the length difference and ensuring a constant-time comparison.
