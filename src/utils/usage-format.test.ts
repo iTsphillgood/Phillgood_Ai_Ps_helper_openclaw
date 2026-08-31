@@ -18,6 +18,7 @@ describe("usage-format", () => {
   });
 
   it("formats USD values", () => {
+    expect(formatUsd(0)).toBe("Free");
     expect(formatUsd(1.234)).toBe("$1.23");
     expect(formatUsd(0.5)).toBe("$0.50");
     expect(formatUsd(0.0042)).toBe("$0.0042");
