@@ -603,12 +603,14 @@ export function renderUsage(props: UsageProps) {
           <div class="chart-toggle">
             <button
               class="toggle-btn ${isTokenMode ? "active" : ""}"
+              aria-pressed=${isTokenMode}
               @click=${() => props.onChartModeChange("tokens")}
             >
               Tokens
             </button>
             <button
               class="toggle-btn ${!isTokenMode ? "active" : ""}"
+              aria-pressed=${!isTokenMode}
               @click=${() => props.onChartModeChange("cost")}
             >
               Cost

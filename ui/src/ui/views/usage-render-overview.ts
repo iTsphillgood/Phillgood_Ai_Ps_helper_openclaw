@@ -161,12 +161,14 @@ function renderDailyChartCompact(
         <div class="chart-toggle small sessions-toggle">
           <button
             class="toggle-btn ${dailyChartMode === "total" ? "active" : ""}"
+            aria-pressed=${dailyChartMode === "total"}
             @click=${() => onDailyChartModeChange("total")}
           >
             Total
           </button>
           <button
             class="toggle-btn ${dailyChartMode === "by-type" ? "active" : ""}"
+            aria-pressed=${dailyChartMode === "by-type"}
             @click=${() => onDailyChartModeChange("by-type")}
           >
             By Type
@@ -705,12 +707,14 @@ function renderSessionsCard(
         <div class="chart-toggle small">
           <button
             class="toggle-btn ${sessionsTab === "all" ? "active" : ""}"
+            aria-pressed=${sessionsTab === "all"}
             @click=${() => onSessionsTabChange("all")}
           >
             All
           </button>
           <button
             class="toggle-btn ${sessionsTab === "recent" ? "active" : ""}"
+            aria-pressed=${sessionsTab === "recent"}
             @click=${() => onSessionsTabChange("recent")}
           >
             Recently viewed
