@@ -214,7 +214,15 @@ function renderMessageImages(images: ImageBlock[]) {
             src=${img.url}
             alt=${img.alt ?? "Attached image"}
             class="chat-message-image"
+            role="button"
+            tabindex="0"
             @click=${() => openImage(img.url)}
+            @keydown=${(e: KeyboardEvent) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openImage(img.url);
+              }
+            }}
           />
         `,
       )}
