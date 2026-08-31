@@ -1,0 +1,1 @@
+## Memory review:\nThe `readLidReverseMapping` function in `src/utils.ts` uses a simple in-memory `Map` cache for positive hits (LID to E164) to prevent repeated file I/O, and exports `_resetLidCache` for test isolation.\n

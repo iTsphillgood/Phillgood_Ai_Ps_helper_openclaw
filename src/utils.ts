@@ -158,9 +158,23 @@ function resolveLidMappingDirs(opts?: JidToE164Options): string[] {
   return [...dirs];
 }
 
+// Maximum number of entries in the simple LID reverse mapping cache to avoid unbound memory growth
+const MAX_LID_CACHE_SIZE = 10000;
+const lidCache = new Map<string, string | null>();
+
+export function _resetLidCache() {
+  lidCache.clear();
+}
+
 function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | null {
+  if (lidCache.has(lid)) {
+    return lidCache.get(lid) ?? null;
+  }
+
   const mappingFilename = `lid-mapping-${lid}_reverse.json`;
   const mappingDirs = resolveLidMappingDirs(opts);
+  let resolved: string | null = null;
+
   for (const dir of mappingDirs) {
     const mappingPath = path.join(dir, mappingFilename);
     try {
@@ -169,12 +183,23 @@ function readLidReverseMapping(lid: string, opts?: JidToE164Options): string | n
       if (phone === null || phone === undefined) {
         continue;
       }
-      return normalizeE164(String(phone));
+      resolved = normalizeE164(String(phone));
+      break;
     } catch {
       // Try the next location.
     }
   }
-  return null;
+
+  if (lidCache.size >= MAX_LID_CACHE_SIZE) {
+    // Simple eviction: clear the oldest item (first item in insertion order)
+    const firstKey = lidCache.keys().next().value;
+    if (firstKey !== undefined) {
+      lidCache.delete(firstKey);
+    }
+  }
+
+  lidCache.set(lid, resolved);
+  return resolved;
 }
 
 export function jidToE164(jid: string, opts?: JidToE164Options): string | null {
