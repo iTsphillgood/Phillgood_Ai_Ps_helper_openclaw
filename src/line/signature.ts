@@ -11,6 +11,8 @@ export function validateLineSignature(
 
   // Use constant-time comparison to prevent timing attacks.
   if (hashBuffer.length !== signatureBuffer.length) {
+    // Still do comparison to maintain constant time and prevent length leak
+    crypto.timingSafeEqual(hashBuffer, hashBuffer);
     return false;
   }
 

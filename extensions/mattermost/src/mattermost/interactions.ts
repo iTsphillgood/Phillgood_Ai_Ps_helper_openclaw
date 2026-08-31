@@ -224,6 +224,8 @@ export function verifyInteractionToken(
 ): boolean {
   const expected = generateInteractionToken(context, accountId);
   if (expected.length !== token.length) {
+    const dummy = Buffer.from(expected);
+    timingSafeEqual(dummy, dummy);
     return false;
   }
   return timingSafeEqual(Buffer.from(expected), Buffer.from(token));
