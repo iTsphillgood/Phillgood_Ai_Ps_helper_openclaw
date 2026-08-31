@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual, createHash } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { OpenClawConfig } from "openclaw/plugin-sdk/zalo";
 import {
@@ -69,21 +69,15 @@ export function getZaloWebhookStatusCounterSizeForTest(): number {
   return webhookAnomalyTracker.size();
 }
 
-function timingSafeEquals(left: string, right: string): boolean {
-  const leftBuffer = Buffer.from(left);
-  const rightBuffer = Buffer.from(right);
-
-  if (leftBuffer.length !== rightBuffer.length) {
-    const length = Math.max(1, leftBuffer.length, rightBuffer.length);
-    const paddedLeft = Buffer.alloc(length);
-    const paddedRight = Buffer.alloc(length);
-    leftBuffer.copy(paddedLeft);
-    rightBuffer.copy(paddedRight);
-    timingSafeEqual(paddedLeft, paddedRight);
+function safeEqualSecret(
+  provided: string | undefined | null,
+  expected: string | undefined | null,
+): boolean {
+  if (typeof provided !== "string" || typeof expected !== "string") {
     return false;
   }
-
-  return timingSafeEqual(leftBuffer, rightBuffer);
+  const hash = (s: string) => createHash("sha256").update(s).digest();
+  return timingSafeEqual(hash(provided), hash(expected));
 }
 
 function isReplayEvent(update: ZaloUpdate, nowMs: number): boolean {
@@ -144,7 +138,7 @@ export async function handleZaloWebhookRequest(
       const target = resolveWebhookTargetWithAuthOrRejectSync({
         targets,
         res,
-        isMatch: (entry) => timingSafeEquals(entry.secret, headerToken),
+        isMatch: (entry) => safeEqualSecret(entry.secret, headerToken),
       });
       if (!target) {
         recordWebhookStatus(targets[0]?.runtime, path, res.statusCode);

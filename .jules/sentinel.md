@@ -1,0 +1,4 @@
+## 2024-04-03 - Timing attacks and secure length checks
+**Vulnerability:** Weak string equality comparisons that leaked string lengths to timing attacks, either by early returns when buffer lengths didn't match or by doing $O(1)$ dummy buffer comparisons that still leak timing info when compared to full comparisons of matching length.
+**Learning:** Checking lengths manually before calling `crypto.timingSafeEqual` natively creates a path where length mismatches process faster than content mismatches. Calling `timingSafeEqual(dummy, dummy)` takes constant time but bypasses scanning string contents.
+**Prevention:** Avoid length comparisons and dummy strings. Hash both values to a fixed width format (e.g. SHA-256) and use `crypto.timingSafeEqual` on the hash digests. We implemented `safeEqualSecret` in `src/security/secret-equal.ts` which does this automatically.
