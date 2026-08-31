@@ -39,6 +39,9 @@ export function formatUsd(value?: number): string | undefined {
   if (value === undefined || !Number.isFinite(value)) {
     return undefined;
   }
+  if (Math.abs(value) < Number.EPSILON) {
+    return "Free";
+  }
   if (value >= 1) {
     return `$${value.toFixed(2)}`;
   }

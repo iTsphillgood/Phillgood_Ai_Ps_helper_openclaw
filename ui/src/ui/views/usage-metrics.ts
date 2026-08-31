@@ -259,6 +259,9 @@ function renderUsageMosaic(
 }
 
 function formatCost(n: number, decimals = 2): string {
+  if (Math.abs(n) < Number.EPSILON) {
+    return "Free";
+  }
   return `$${n.toFixed(decimals)}`;
 }
 
