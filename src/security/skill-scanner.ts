@@ -146,6 +146,12 @@ type SourceRule = {
 
 const LINE_RULES: LineRule[] = [
   {
+    ruleId: "hardcoded-secret",
+    severity: "critical",
+    message: "Hardcoded secret or API key detected",
+    pattern: /(?:api_?key|token|password|secret)\s*[:=]\s*["'][a-zA-Z0-9_-]+["']/i,
+  },
+  {
     ruleId: "dangerous-exec",
     severity: "critical",
     message: "Shell command execution detected (child_process)",
