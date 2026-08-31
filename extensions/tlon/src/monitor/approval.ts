@@ -5,6 +5,7 @@
  * a notification and can approve or deny the request.
  */
 
+import { randomUUID } from "node:crypto";
 import type { PendingApproval } from "../settings.js";
 
 export type { PendingApproval };
@@ -32,7 +33,10 @@ export type CreateApprovalParams = {
  */
 export function generateApprovalId(type: ApprovalType): string {
   const timestamp = Date.now();
-  const randomPart = Math.random().toString(36).substring(2, 6);
+  // Use cryptographic randomness instead of weak Math.random for security tokens
+  // A standard UUID has 122 bits of entropy. We extract an 8-character hex string (32 bits)
+  // to ensure sufficient unguessable entropy while keeping the ID relatively short.
+  const randomPart = randomUUID().replace(/-/g, "").substring(0, 8);
   return `${type}-${timestamp}-${randomPart}`;
 }
 
