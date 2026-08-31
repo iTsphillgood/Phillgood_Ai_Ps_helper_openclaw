@@ -1,0 +1,4 @@
+## 2025-02-28 - SQLite compound indices for faster queries
+
+**Learning:** When using frequently accessed databases like SQLite, especially for sync operations where deletion occurs frequently based on multiple AND conditions (e.g., `DELETE FROM chunks WHERE path = ? AND source = ?`), a compound index matching the query filters exactly improves query latency significantly compared to standalone single-column indices or no index at all. Replacing a standalone single-column index with a compound index covers filtering requests efficiently without increasing table overhead unnecessarily.
+**Action:** Always create compound indexes (e.g., `idx_chunks_path_source ON chunks(path, source)`) for frequent compound `AND` queries in SQLite. In our specific memory indexing setup, these happen in every sync operation during stale file cleanup.
