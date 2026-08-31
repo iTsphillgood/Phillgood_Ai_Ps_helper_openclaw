@@ -5,6 +5,9 @@ export interface CodeRegion {
 
 export function findCodeRegions(text: string): CodeRegion[] {
   const regions: CodeRegion[] = [];
+  if (text.indexOf('`') === -1 && text.indexOf('~') === -1) {
+    return regions;
+  }
 
   const fencedRe = /(^|\n)(```|~~~)[^\n]*\n[\s\S]*?(?:\n\2(?:\n|$)|$)/g;
   for (const match of text.matchAll(fencedRe)) {
