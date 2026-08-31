@@ -1,0 +1,3 @@
+## 2024-04-24 - Compound Indexes for SQLite Sync Operations
+**Learning:** When evaluating database performance, especially for SQLite sync operations, missing compound indices on frequently used AND conditions (e.g., `DELETE FROM chunks WHERE path = ? AND source = ?`) can lead to slow index scans or table scans.
+**Action:** Always check for missing compound indices on frequently used AND conditions. Creating compound indices (e.g., `idx_chunks_path_source`) provides order-of-magnitude speedups. When adding a compound index (e.g., on `(path, source)`), remove the redundant standalone index on the prefix column (e.g., `path`), as the compound index naturally satisfies queries filtering by the prefix alone, reducing database maintenance overhead.
