@@ -1,0 +1,4 @@
+## 2025-05-24 - Avoiding dummy buffer in constant-time string comparisons
+**Vulnerability:** A length check returned early and passed dummy identical buffers to `crypto.timingSafeEqual` as an attempted "constant-time" workaround.
+**Learning:** Checking string length with an early return before creating identical dummy buffers is an $O(1)$ operation. True constant-time string comparison is $O(N)$ based on the fixed hashed length. Passing dummy buffers after an early return fails to obscure the difference in comparison time, making it vulnerable to length-based timing attacks.
+**Prevention:** Always hash the input string and the expected secret using `crypto.createHash` (e.g. SHA-256) so they form fixed lengths. `crypto.timingSafeEqual` can safely evaluate these hashed results without leaking string length timing information.
