@@ -1,0 +1,19 @@
+{
+  "name": "@openclaw/github-knowledge",
+  "version": "1.0.0",
+  "description": "Convert local directories or Git repos into unified Markdown for local AI models",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}
