@@ -1,0 +1,3 @@
+## 2024-05-18 - Avoid functional array methods and unbound regex in hot paths
+**Learning:** In high-frequency rendering paths (like UI message extraction), avoid functional array operations (map/filter/join) and complex unbounded regular expressions.
+**Action:** Optimize using traditional `for` loops and fast-path checks before expensive regexes like `matchAll`. Ensure fast-paths account for case-insensitivity and whitespace if the original regex does (e.g., using a simple `.search(/<\s*tag/i)` rather than a strict `.indexOf()`).
