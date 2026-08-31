@@ -1,0 +1,5 @@
+## 2024-05-18 - Math.random() usage for sensitive identifiers
+
+**Vulnerability:** Weak pseudo-random number generator (`Math.random()`) used for generating secure identifiers like UUID replacements, UUID fallbacks or IDs. In the `ui/src/ui/uuid.ts` file, `weakRandomBytes` used `Math.random` as fallback for when native `crypto` api was unavailable. And in `ui/src/ui/views/chat.ts`, `generateAttachmentId` used `Math.random().toString(36)`.
+**Learning:** Math.random() is predictable and cryptographically insecure, meaning identifiers created with it could be guessed by attackers. It is often used improperly for identifiers even in fallbacks.
+**Prevention:** Instead of falling back to insecure options like `Math.random()`, native crypto implementations (`crypto.randomBytes`, `crypto.randomUUID()`, `globalThis.crypto.getRandomValues()`, or global crypto modules like `node:crypto`) should be strictly enforced to generate any security tokens, IDs, session identifiers, or other critical random fields, and if we absolutely must replace `Math.random()` to generate floating values between 0 and 1, we use `crypto.randomBytes(4).readUInt32LE(0) / 0x100000000`.
