@@ -62,10 +62,23 @@ export function extractThinking(message: unknown): string | null {
   if (!rawText) {
     return null;
   }
-  const matches = [
-    ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
-  ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
+
+  // Fast-path: Skip expensive matchAll if tags aren't present.
+  if (rawText.search(/<\s*think/i) === -1) {
+    return null;
+  }
+
+  const matches = rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi);
+  const extracted: string[] = [];
+
+  // Use for...of instead of map/filter for performance
+  for (const m of matches) {
+    const text = (m[1] ?? "").trim();
+    if (text) {
+      extracted.push(text);
+    }
+  }
+
   return extracted.length > 0 ? extracted.join("\n") : null;
 }
 
