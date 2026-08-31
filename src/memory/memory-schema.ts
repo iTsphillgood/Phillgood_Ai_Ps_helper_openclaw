@@ -76,7 +76,12 @@ export function ensureMemoryIndexSchema(params: {
 
   ensureColumn(params.db, "files", "source", "TEXT NOT NULL DEFAULT 'memory'");
   ensureColumn(params.db, "chunks", "source", "TEXT NOT NULL DEFAULT 'memory'");
-  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path ON chunks(path);`);
+
+  // Optimizes frequent DELETE operations filtering by path AND source.
+  // The path prefix serves queries filtering by path alone.
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_path_source ON chunks(path, source);`);
+  params.db.exec(`CREATE INDEX IF NOT EXISTS idx_files_path_source ON files(path, source);`);
+
   params.db.exec(`CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source);`);
 
   return { ftsAvailable, ...(ftsError ? { ftsError } : {}) };
