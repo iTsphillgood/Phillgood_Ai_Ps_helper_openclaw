@@ -53,6 +53,7 @@ export function renderTab(state: AppViewState, tab: Tab) {
     <a
       href=${href}
       class="nav-item ${state.tab === tab ? "active" : ""}"
+      aria-current=${state.tab === tab ? "page" : "false"}
       @click=${(event: MouseEvent) => {
         if (
           event.defaultPrevented ||
