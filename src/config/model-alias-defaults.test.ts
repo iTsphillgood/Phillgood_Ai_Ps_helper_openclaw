@@ -67,9 +67,9 @@ describe("applyModelDefaults", () => {
       agents: {
         defaults: {
           models: {
-            "google/gemini-3.1-pro-preview": { alias: "" },
-            "google/gemini-3-flash-preview": {},
-            "google/gemini-3.1-flash-lite-preview": {},
+            "google/gemini-3-pro": { alias: "" },
+            "google/gemini-3-flash": {},
+            "google/gemini-3-flash-lite": {},
           },
         },
       },
@@ -77,11 +77,9 @@ describe("applyModelDefaults", () => {
 
     const next = applyModelDefaults(cfg);
 
-    expect(next.agents?.defaults?.models?.["google/gemini-3.1-pro-preview"]?.alias).toBe("");
-    expect(next.agents?.defaults?.models?.["google/gemini-3-flash-preview"]?.alias).toBe(
-      "gemini-flash",
-    );
-    expect(next.agents?.defaults?.models?.["google/gemini-3.1-flash-lite-preview"]?.alias).toBe(
+    expect(next.agents?.defaults?.models?.["google/gemini-3-pro"]?.alias).toBe("");
+    expect(next.agents?.defaults?.models?.["google/gemini-3-flash"]?.alias).toBe("gemini-flash");
+    expect(next.agents?.defaults?.models?.["google/gemini-3-flash-lite"]?.alias).toBe(
       "gemini-flash-lite",
     );
   });
