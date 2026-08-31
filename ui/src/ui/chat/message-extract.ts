@@ -62,6 +62,12 @@ export function extractThinking(message: unknown): string | null {
   if (!rawText) {
     return null;
   }
+
+  // Fast-path: avoid expensive regex matchAll if no think tags exist
+  if (rawText.indexOf("<") === -1 || rawText.search(/<\s*think/i) === -1) {
+    return null;
+  }
+
   const matches = [
     ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
   ];
