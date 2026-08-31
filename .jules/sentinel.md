@@ -1,0 +1,4 @@
+## 2026-04-21 - Replace weak `Math.random` ID Generation with CSPRNG UUIDs
+**Vulnerability:** Across the codebase, there are instances where `Math.random()` and `Date.now()` are used to generate identifiers (e.g., in UI attachment IDs, Tlon approval IDs). This is cryptographically weak and predictable, violating the principle of using secure random number generation for security-sensitive or unique identifiers.
+**Learning:** Legacy ID generation approaches often fallback to predictable values. Even if an identifier isn't immediately used for authorization, predictable IDs can lead to collisions or enumeration attacks in broader contexts. We already have a secure fallback utility `ui/src/ui/uuid.ts` and `node:crypto` we can standardize on.
+**Prevention:** Use `globalThis.crypto.randomUUID()` or `node:crypto.randomUUID()` for all newly generated identifiers instead of `Math.random()`.
