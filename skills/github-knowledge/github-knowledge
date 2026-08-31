@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# github-knowledge - Converts a directory or Git repo into a single unified Markdown file.
+
+if [ "$#" -ne 1 ]; then
+    echo "Usage: $0 <path-or-url>"
+    exit 1
+fi
+
+TARGET="$1"
+DIR=""
+CLEANUP=0
+
+if [[ "$TARGET" == http* ]] || [[ "$TARGET" == git@* ]]; then
+    DIR=$(mktemp -d)
+    CLEANUP=1
+    git clone --depth 1 "$TARGET" "$DIR" > /dev/null 2>&1
+else
+    DIR="$TARGET"
+fi
+
+echo "# Codebase Knowledge: $TARGET"
+echo
+
+find "$DIR" -type f -not -path "*/\.git/*" | while read -r file; do
+    # Only process text files
+    if file "$file" | grep -q text; then
+        echo "## File: ${file#$DIR/}"
+        echo '```'
+        cat "$file"
+        echo '```'
+        echo
+    fi
+done
+
+if [ "$CLEANUP" -eq 1 ]; then
+    rm -rf "$DIR"
+fi
