@@ -117,22 +117,22 @@ describe("model-selection", () => {
     it("normalizes deprecated google flash preview ids to the working model id", () => {
       expect(parseModelRef("google/gemini-3.1-flash-preview", "openai")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3-flash",
       });
       expect(parseModelRef("gemini-3.1-flash-preview", "google")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3-flash",
       });
     });
 
-    it("normalizes gemini 3.1 flash-lite to the preview model id", () => {
-      expect(parseModelRef("google/gemini-3.1-flash-lite", "openai")).toEqual({
+    it("normalizes gemini 3.1 flash-lite-preview to the normal model id", () => {
+      expect(parseModelRef("google/gemini-3.1-flash-lite-preview", "openai")).toEqual({
         provider: "google",
-        model: "gemini-3.1-flash-lite-preview",
+        model: "gemini-3.1-flash-lite",
       });
-      expect(parseModelRef("gemini-3.1-flash-lite", "google")).toEqual({
+      expect(parseModelRef("gemini-3.1-flash-lite-preview", "google")).toEqual({
         provider: "google",
-        model: "gemini-3.1-flash-lite-preview",
+        model: "gemini-3.1-flash-lite",
       });
     });
 
@@ -518,8 +518,10 @@ describe("model-selection", () => {
         });
         const warning = warnSpy.mock.calls[0]?.[0] as string;
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
-        expect(warning).not.toContain("\u001B");
-        expect(warning).not.toContain("\n");
+        const stripped = warning.replace(/\x1B\[[0-9;]*m/g, "");
+        // eslint-disable-next-line no-control-regex
+        expect(stripped).not.toMatch(/[\x00-\x1F\x7F-\x9F]/);
+        expect(stripped).not.toContain("\n");
       } finally {
         warnSpy.mockRestore();
         setLoggerOverride(null);

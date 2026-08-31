@@ -28,13 +28,13 @@ const ANTHROPIC_SONNET_TEMPLATE_MODEL_IDS = ["claude-sonnet-4-5", "claude-sonnet
 const ZAI_GLM5_MODEL_ID = "glm-5";
 const ZAI_GLM5_TEMPLATE_MODEL_IDS = ["glm-4.7"] as const;
 
-// gemini-3.1-pro-preview / gemini-3.1-flash-preview are not yet in pi-ai's built-in
-// google-gemini-cli catalog. Clone the gemini-3-pro/flash-preview template so users
+// gemini-3.1-pro / gemini-3.1-flash are not yet in pi-ai's built-in
+// google-gemini-cli catalog. Clone the gemini-3-pro/flash template so users
 // don't get "Unknown model" errors when Google releases a new minor version.
 const GEMINI_3_1_PRO_PREFIX = "gemini-3.1-pro";
 const GEMINI_3_1_FLASH_PREFIX = "gemini-3.1-flash";
-const GEMINI_3_1_PRO_TEMPLATE_IDS = ["gemini-3-pro-preview"] as const;
-const GEMINI_3_1_FLASH_TEMPLATE_IDS = ["gemini-3-flash-preview"] as const;
+const GEMINI_3_1_PRO_TEMPLATE_IDS = ["gemini-3-pro"] as const;
+const GEMINI_3_1_FLASH_TEMPLATE_IDS = ["gemini-3-flash"] as const;
 
 function resolveOpenAIGpt54ForwardCompatModel(
   provider: string,
@@ -249,7 +249,7 @@ function resolveAnthropicSonnet46ForwardCompatModel(
   });
 }
 
-// gemini-3.1-pro-preview / gemini-3.1-flash-preview are not present in some pi-ai
+// gemini-3.1-pro / gemini-3.1-flash are not present in some pi-ai
 // Google catalogs yet. Clone the nearest gemini-3 template so users don't get
 // "Unknown model" errors when Google ships new minor-version models before pi-ai
 // updates its built-in registry.

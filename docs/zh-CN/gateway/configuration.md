@@ -1673,8 +1673,8 @@ OpenClaw 还内置了一些别名快捷方式。默认值仅在模型已存在�
 - `sonnet` -> `anthropic/claude-sonnet-4-5`
 - `gpt` -> `openai/gpt-5.2`
 - `gpt-mini` -> `openai/gpt-5-mini`
-- `gemini` -> `google/gemini-3-pro-preview`
-- `gemini-flash` -> `google/gemini-3-flash-preview`
+- `gemini` -> `google/gemini-3-pro`
+- `gemini-flash` -> `google/gemini-3-flash`
 
 如果你配置了相同的别名（不区分大小写），你的值优先（默认值不会覆盖）。
 
@@ -2034,7 +2034,7 @@ Z.AI 模型可通过 `zai/<model>` 使用（例如 `zai/glm-4.7`），需要环�
 - 每个 `models[]` 条目：
   - 提供商条目（`type: "provider"` 或省略）：
     - `provider`：API 提供商 id（`openai`、`anthropic`、`google`/`gemini`、`groq` 等）。
-    - `model`：模型 id 覆盖（图片必需；音频提供商默认为 `gpt-4o-mini-transcribe`/`whisper-large-v3-turbo`，视频默认为 `gemini-3-flash-preview`）。
+    - `model`：模型 id 覆盖（图片必需；音频提供商默认为 `gpt-4o-mini-transcribe`/`whisper-large-v3-turbo`，视频默认为 `gemini-3-flash`）。
     - `profile` / `preferredProfile`：认证配置文件选择。
   - CLI 条目（`type: "cli"`）：
     - `command`：要运行的可执行文件。
@@ -2067,7 +2067,7 @@ Z.AI 模型可通过 `zai/<model>` 使用（例如 `zai/glm-4.7`），需要环�
       video: {
         enabled: true,
         maxBytes: 52428800,
-        models: [{ provider: "google", model: "gemini-3-flash-preview" }],
+        models: [{ provider: "google", model: "gemini-3-flash" }],
       },
     },
   },
