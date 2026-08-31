@@ -14,6 +14,7 @@ import type { ChatItem, MessageGroup } from "../types/chat-types.ts";
 import type { ChatAttachment, ChatQueueItem } from "../ui-types.ts";
 import { renderMarkdownSidebar } from "./markdown-sidebar.ts";
 import "../components/resizable-divider.ts";
+import { generateUUID } from "../uuid.ts";
 
 export type CompactionIndicatorStatus = {
   active: boolean;
@@ -160,7 +161,7 @@ function renderFallbackIndicator(status: FallbackIndicatorStatus | null | undefi
 }
 
 function generateAttachmentId(): string {
-  return `att-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+  return `att-${Date.now()}-${generateUUID().slice(0, 8)}`;
 }
 
 function handlePaste(e: ClipboardEvent, props: ChatProps) {

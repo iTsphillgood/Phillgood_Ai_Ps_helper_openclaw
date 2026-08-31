@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 const SLUG_ADJECTIVES = [
   "amber",
   "briny",
@@ -101,7 +103,8 @@ const SLUG_NOUNS = [
 ];
 
 function randomChoice(values: string[], fallback: string) {
-  return values[Math.floor(Math.random() * values.length)] ?? fallback;
+  const randomValue = randomBytes(4).readUInt32LE(0) / 0x100000000;
+  return values[Math.floor(randomValue * values.length)] ?? fallback;
 }
 
 function createSlugBase(words = 2) {
@@ -141,6 +144,6 @@ export function createSessionSlug(isTaken?: (id: string) => boolean): string {
   if (threeWord) {
     return threeWord;
   }
-  const fallback = `${createSlugBase(3)}-${Math.random().toString(36).slice(2, 5)}`;
+  const fallback = `${createSlugBase(3)}-${randomBytes(2).toString("hex")}`;
   return isIdTaken(fallback) ? `${fallback}-${Date.now().toString(36)}` : fallback;
 }
