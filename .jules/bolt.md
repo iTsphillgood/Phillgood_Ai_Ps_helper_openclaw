@@ -1,0 +1,3 @@
+## 2026-04-11 - Add Compound Index for SQLite Chunk Sync Operations
+**Learning:** Found that SQLite `chunks` table had individual indices for `path` and `source`, but frequent DELETE operations were using `path = ? AND source = ?` conditions. Without a compound index, this could result in suboptimal query plans or index scans.
+**Action:** Always check for compound conditions in frequent database operations and create compound indices to match, rather than relying on individual column indices.
