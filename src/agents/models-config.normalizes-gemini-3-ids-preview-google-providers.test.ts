@@ -18,7 +18,7 @@ describe("models-config", () => {
               api: "google-generative-ai",
               models: [
                 {
-                  id: "gemini-3-pro",
+                  id: "gemini-3.1-pro",
                   name: "Gemini 3 Pro",
                   api: "google-generative-ai",
                   reasoning: true,
@@ -28,7 +28,7 @@ describe("models-config", () => {
                   maxTokens: 65536,
                 },
                 {
-                  id: "gemini-3-flash",
+                  id: "gemini-3.1-flash",
                   name: "Gemini 3 Flash",
                   api: "google-generative-ai",
                   reasoning: false,
@@ -49,7 +49,7 @@ describe("models-config", () => {
         providers: Record<string, { models: Array<{ id: string }> }>;
       }>();
       const ids = parsed.providers.google?.models?.map((model) => model.id);
-      expect(ids).toEqual(["gemini-3-pro-preview", "gemini-3-flash-preview"]);
+      expect(ids).toEqual(["gemini-3.1-pro-preview", "gemini-3.1-flash-preview"]);
     });
   });
 
@@ -85,7 +85,7 @@ describe("models-config", () => {
         providers: Record<string, { models: Array<{ id: string }> }>;
       }>();
       const ids = parsed.providers.google?.models?.map((model) => model.id);
-      expect(ids).toEqual(["gemini-3-flash-preview"]);
+      expect(ids).toEqual(["gemini-3.1-flash-preview"]);
     });
   });
 });

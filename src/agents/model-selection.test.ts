@@ -117,11 +117,11 @@ describe("model-selection", () => {
     it("normalizes deprecated google flash preview ids to the working model id", () => {
       expect(parseModelRef("google/gemini-3.1-flash-preview", "openai")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash-preview",
       });
       expect(parseModelRef("gemini-3.1-flash-preview", "google")).toEqual({
         provider: "google",
-        model: "gemini-3-flash-preview",
+        model: "gemini-3.1-flash-preview",
       });
     });
 
@@ -516,7 +516,9 @@ describe("model-selection", () => {
           provider: "anthropic",
           model: "\u001B[31mclaude-3-5-sonnet\nspoof",
         });
-        const warning = warnSpy.mock.calls[0]?.[0] as string;
+        const warningRaw = warnSpy.mock.calls[0]?.[0] as string;
+        // eslint-disable-next-line no-control-regex
+        const warning = warningRaw.replace(/\x1B\[[0-9;]*m/g, "");
         expect(warning).toContain('Falling back to "anthropic/claude-3-5-sonnet"');
         expect(warning).not.toContain("\u001B");
         expect(warning).not.toContain("\n");

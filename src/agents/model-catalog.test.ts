@@ -179,7 +179,7 @@ describe("loadModelCatalog", () => {
               api: "openai-completions",
               models: [
                 {
-                  id: "google/gemini-3-pro-preview",
+                  id: "google/gemini-3.1-pro-preview",
                   name: "Gemini 3 Pro Preview",
                   input: ["text", "image"],
                   reasoning: true,
@@ -197,7 +197,7 @@ describe("loadModelCatalog", () => {
     expect(result).toContainEqual(
       expect.objectContaining({
         provider: "kilocode",
-        id: "google/gemini-3-pro-preview",
+        id: "google/gemini-3.1-pro-preview",
         name: "Gemini 3 Pro Preview",
       }),
     );
