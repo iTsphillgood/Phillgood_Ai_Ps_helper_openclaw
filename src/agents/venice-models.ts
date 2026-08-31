@@ -422,8 +422,8 @@ export const VENICE_MODEL_CATALOG = [
     privacy: "anonymized",
   },
   {
-    id: "gemini-3-flash-preview",
-    name: "Gemini 3 Flash (via Venice)",
+    id: "gemini-3.1-flash-preview",
+    name: "Gemini 3.1 Flash (via Venice)",
     reasoning: true,
     input: ["text", "image"],
     contextWindow: 256000,
