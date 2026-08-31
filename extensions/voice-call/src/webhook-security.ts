@@ -118,18 +118,12 @@ function buildCanonicalTwilioParamString(params: URLSearchParams): string {
 
 /**
  * Timing-safe string comparison to prevent timing attacks.
+ * Hashes inputs to a fixed length before comparison to avoid leaking length info.
  */
 function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    // Still do comparison to maintain constant time
-    const dummy = Buffer.from(a);
-    crypto.timingSafeEqual(dummy, dummy);
-    return false;
-  }
-
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  return crypto.timingSafeEqual(bufA, bufB);
+  const hashA = crypto.createHash("sha256").update(a).digest();
+  const hashB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
 }
 
 /**
@@ -724,15 +718,6 @@ function getBaseUrlNoQuery(url: string): string {
   return `${u.protocol}//${u.host}${u.pathname}`;
 }
 
-function timingSafeEqualString(a: string, b: string): boolean {
-  if (a.length !== b.length) {
-    const dummy = Buffer.from(a);
-    crypto.timingSafeEqual(dummy, dummy);
-    return false;
-  }
-  return crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-}
-
 function validatePlivoV2Signature(params: {
   authToken: string;
   signature: string;
@@ -746,7 +731,7 @@ function validatePlivoV2Signature(params: {
     .digest("base64");
   const expected = normalizeSignatureBase64(digest);
   const provided = normalizeSignatureBase64(params.signature);
-  return timingSafeEqualString(expected, provided);
+  return timingSafeEqual(expected, provided);
 }
 
 type PlivoParamMap = Record<string, string[]>;
@@ -839,7 +824,7 @@ function validatePlivoV3Signature(params: {
     .map((s) => normalizeSignatureBase64(s));
 
   for (const sig of provided) {
-    if (timingSafeEqualString(expected, sig)) {
+    if (timingSafeEqual(expected, sig)) {
       return true;
     }
   }
