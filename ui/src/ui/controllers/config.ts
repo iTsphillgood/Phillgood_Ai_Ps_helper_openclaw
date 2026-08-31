@@ -72,7 +72,13 @@ export async function loadConfigSchema(state: ConfigState) {
 
 export function applyConfigSchema(state: ConfigState, res: ConfigSchemaResponse) {
   state.configSchema = res.schema ?? null;
-  state.configUiHints = res.uiHints ?? {};
+  state.configUiHints = {
+    ...(res.uiHints ?? {}),
+    "gateway.mode": {
+      ...(res.uiHints?.["gateway.mode"] ?? {}),
+      help: "Set to 'local' for cost-effective local execution with Ollama.",
+    },
+  };
   state.configSchemaVersion = res.version ?? null;
 }
 
