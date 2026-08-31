@@ -3,8 +3,6 @@ export type CryptoLike = {
   getRandomValues?: (<T extends Exclude<BufferSource, ArrayBuffer>>(array: T) => T) | undefined;
 };
 
-let warnedWeakCrypto = false;
-
 function uuidFromBytes(bytes: Uint8Array): string {
   bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
   bytes[8] = (bytes[8] & 0x3f) | 0x80; // variant 1
@@ -20,27 +18,6 @@ function uuidFromBytes(bytes: Uint8Array): string {
   )}-${hex.slice(20)}`;
 }
 
-function weakRandomBytes(): Uint8Array {
-  const bytes = new Uint8Array(16);
-  const now = Date.now();
-  for (let i = 0; i < bytes.length; i++) {
-    bytes[i] = Math.floor(Math.random() * 256);
-  }
-  bytes[0] ^= now & 0xff;
-  bytes[1] ^= (now >>> 8) & 0xff;
-  bytes[2] ^= (now >>> 16) & 0xff;
-  bytes[3] ^= (now >>> 24) & 0xff;
-  return bytes;
-}
-
-function warnWeakCryptoOnce() {
-  if (warnedWeakCrypto) {
-    return;
-  }
-  warnedWeakCrypto = true;
-  console.warn("[uuid] crypto API missing; falling back to weak randomness");
-}
-
 export function generateUUID(cryptoLike: CryptoLike | null = globalThis.crypto): string {
   if (cryptoLike && typeof cryptoLike.randomUUID === "function") {
     return cryptoLike.randomUUID();
@@ -52,6 +29,5 @@ export function generateUUID(cryptoLike: CryptoLike | null = globalThis.crypto):
     return uuidFromBytes(bytes);
   }
 
-  warnWeakCryptoOnce();
-  return uuidFromBytes(weakRandomBytes());
+  throw new Error("Crypto API missing. Cannot securely generate UUID.");
 }
