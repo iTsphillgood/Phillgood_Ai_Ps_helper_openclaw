@@ -43,8 +43,8 @@ export function extractThinking(message: unknown): string | null {
   const content = m.content;
   const parts: string[] = [];
   if (Array.isArray(content)) {
-    for (const p of content) {
-      const item = p as Record<string, unknown>;
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
       if (item.type === "thinking" && typeof item.thinking === "string") {
         const cleaned = item.thinking.trim();
         if (cleaned) {
@@ -62,11 +62,26 @@ export function extractThinking(message: unknown): string | null {
   if (!rawText) {
     return null;
   }
+
+  // Fast path: skip matchAll entirely if thinking tags are not present
+  if (rawText.indexOf("<") === -1 || rawText.search(/<\s*think/i) === -1) {
+    return null;
+  }
+
   const matches = [
     ...rawText.matchAll(/<\s*think(?:ing)?\s*>([\s\S]*?)<\s*\/\s*think(?:ing)?\s*>/gi),
   ];
-  const extracted = matches.map((m) => (m[1] ?? "").trim()).filter(Boolean);
-  return extracted.length > 0 ? extracted.join("\n") : null;
+  let extracted = "";
+  for (let i = 0; i < matches.length; i++) {
+    const val = (matches[i][1] ?? "").trim();
+    if (val) {
+      if (extracted) {
+        extracted += "\n";
+      }
+      extracted += val;
+    }
+  }
+  return extracted || null;
 }
 
 export function extractThinkingCached(message: unknown): string | null {
@@ -89,17 +104,18 @@ export function extractRawText(message: unknown): string | null {
     return content;
   }
   if (Array.isArray(content)) {
-    const parts = content
-      .map((p) => {
-        const item = p as Record<string, unknown>;
-        if (item.type === "text" && typeof item.text === "string") {
-          return item.text;
+    let joined = "";
+    for (let i = 0; i < content.length; i++) {
+      const item = content[i] as Record<string, unknown>;
+      if (item.type === "text" && typeof item.text === "string") {
+        if (joined) {
+          joined += "\n";
         }
-        return null;
-      })
-      .filter((v): v is string => typeof v === "string");
-    if (parts.length > 0) {
-      return parts.join("\n");
+        joined += item.text;
+      }
+    }
+    if (joined) {
+      return joined;
     }
   }
   if (typeof m.text === "string") {
