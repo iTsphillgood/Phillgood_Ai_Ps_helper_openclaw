@@ -257,8 +257,8 @@ describe("gateway server sessions", () => {
         main: {
           sessionId: "sess-main",
           updatedAt: recent,
-          modelProvider: "anthropic",
-          model: "claude-sonnet-4-6",
+          modelProvider: "ollama",
+          model: "llama3.2",
           inputTokens: 10,
           outputTokens: 20,
           thinkingLevel: "low",
